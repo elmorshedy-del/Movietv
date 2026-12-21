@@ -1,7 +1,9 @@
 import { defineConfig, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import type { Server as HttpServer } from "node:http";
 import { createServer } from "./server";
+import { createWatchTogether } from "./server/watch/together";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -30,7 +32,9 @@ function expressPlugin(): Plugin {
     name: "express-plugin",
     apply: "serve", // Only apply during development (serve mode)
     configureServer(server) {
-      const app = createServer();
+      const watchTogether = createWatchTogether();
+      const app = createServer({ watchRouter: watchTogether.router });
+      if (server.httpServer) watchTogether.attach(server.httpServer as HttpServer);
 
       // Add Express app as middleware to Vite dev server
       server.middlewares.use(app);

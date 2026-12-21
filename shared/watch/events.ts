@@ -1,22 +1,32 @@
 import type {
   RoomTimeline,
+  WatchChatMessage,
   WatchParticipant,
+  WatchPlaybackState,
   WatchRoomSnapshot,
 } from "./types";
 
 export const WATCH_EVENTS = {
+  // client -> server
   join: "watch:join",
   leave: "watch:leave",
-  userArmed: "watch:user-armed",
   mediaReady: "watch:media-ready",
   intent: "watch:intent",
-  buffering: "watch:buffering",
+  selectMovie: "watch:select-movie",
+  skipWait: "watch:skip-wait",
+  chat: "watch:chat",
+  mic: "watch:mic",
   clock: "watch:clock",
   stateRequest: "watch:state-request",
+  // both ways: relayed untouched to the other person
+  signal: "watch:signal",
+  // server -> client
   joined: "watch:joined",
   snapshot: "watch:snapshot",
   participants: "watch:participants",
-  timeline: "watch:timeline",
+  playback: "watch:playback",
+  chatMessage: "watch:chat-message",
+  library: "watch:library",
   clockAck: "watch:clock-ack",
   error: "watch:error",
 } as const;
@@ -32,24 +42,17 @@ export interface WatchLeavePayload {
   clientId: string;
 }
 
-export interface WatchUserArmedPayload {
-  roomId: string;
-  userArmed: boolean;
-}
-
 export interface WatchMediaReadyPayload {
   roomId: string;
+  roomEpoch: number;
   mediaReady: boolean;
 }
 
 interface PlaybackIntentBase {
   cmdId: string;
   roomId: string;
-  movieId: string;
-  assetId: string;
-  assetVersion: string;
+  /** Fences the command to the movie the sender was looking at. */
   roomEpoch: number;
-  observedSeq: number;
 }
 
 export interface PlayIntent extends PlaybackIntentBase {
@@ -69,17 +72,28 @@ export interface SeekIntent extends PlaybackIntentBase {
 
 export type PlaybackIntent = PlayIntent | PauseIntent | SeekIntent;
 
-export interface WatchBufferingPayload {
+export interface WatchSelectMoviePayload {
   roomId: string;
-  buffering: boolean;
-  currentTimeSeconds: number;
-  bufferAheadSeconds: number;
-  playbackState:
-    | "loading"
-    | "ready"
-    | "playing"
-    | "paused"
-    | "buffering";
+  movieId: string | null;
+}
+
+export interface WatchChatPayload {
+  roomId: string;
+  id: string;
+  text: string;
+}
+
+export interface WatchMicPayload {
+  roomId: string;
+  micOn: boolean;
+}
+
+/** WebRTC handshake data. `callId` ties it to one connection attempt. */
+export interface WatchSignalPayload {
+  roomId: string;
+  callId: string;
+  ice?: unknown;
+  sdp?: unknown;
 }
 
 export interface WatchClockPayload {
@@ -107,7 +121,9 @@ export interface WatchParticipantsPayload {
 }
 
 export type WatchTimelinePayload = RoomTimeline;
+export type WatchPlaybackPayload = WatchPlaybackState;
 export type WatchSnapshotPayload = WatchRoomSnapshot;
+export type WatchChatMessagePayload = WatchChatMessage;
 
 export interface WatchErrorPayload {
   code: string;

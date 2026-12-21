@@ -1,9 +1,14 @@
 import "dotenv/config";
-import express from "express";
+import express, { type Router } from "express";
 import { handleDemo } from "./routes/demo";
 import { tvRouter } from "./routes/tv";
 
-export function createServer() {
+export interface ServerOptions {
+  /** Watch Together needs a long-running server, so hosts opt in to it. */
+  watchRouter?: Router;
+}
+
+export function createServer(options: ServerOptions = {}) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -16,9 +21,12 @@ export function createServer() {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     next();
   });
+
+  // Mounted before the small body limits below: movie pieces are larger.
+  if (options.watchRouter) app.use("/api/watch", options.watchRouter);
 
   app.use(express.json({ limit: "256kb" }));
   app.use(express.urlencoded({ extended: true, limit: "256kb" }));

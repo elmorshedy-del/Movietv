@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { label: "US TV", to: "/browse/us-tv" },
   { label: "Lifestyle", to: "/browse/lifestyle" },
   { label: "Arabic", to: "/browse/arabic" },
+  { label: "Watch Together", to: "/watch-together" },
 ];
 
 function isActive(pathname: string, to: string) {

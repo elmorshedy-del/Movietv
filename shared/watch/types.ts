@@ -20,20 +20,22 @@ export interface WatchParticipant {
   clientId: string;
   displayName: string;
   connected: boolean;
-  userArmed: boolean;
+  /** True once this person's player can play the current movie smoothly. */
   mediaReady: boolean;
+  micOn: boolean;
   playbackState: WatchParticipantState;
   lastSeenAtMs: number;
 }
 
 export type TimelineReason =
   | "room-created"
+  | "movie-selected"
   | "play"
   | "pause"
   | "seek"
   | "buffer-pause"
   | "resume"
-  | "reconnect-repair";
+  | "partner-left";
 
 /**
  * Canonical server-authored playback state.
@@ -55,12 +57,32 @@ export interface RoomTimeline {
   reason: TimelineReason;
 }
 
-export interface WatchRoomSnapshot {
+export interface WatchChatMessage {
+  id: string;
+  authorName: string;
+  text: string;
+  sentAtMs: number;
+}
+
+/**
+ * Everything about playback that both people must agree on.
+ *
+ * `wantsPlaying` is what the couple asked for; `timeline.isPlaying` is what is
+ * really happening. They differ while the movie waits for somebody to load.
+ */
+export interface WatchPlaybackState {
   roomId: string;
+  movie: WatchMovie | null;
+  timeline: RoomTimeline | null;
+  wantsPlaying: boolean;
+  /** participantIds the movie is currently waiting for. */
+  waitingFor: string[];
+}
+
+export interface WatchRoomSnapshot extends WatchPlaybackState {
   mode: "couple";
-  movie: WatchMovie;
-  timeline: RoomTimeline;
   participants: WatchParticipant[];
+  messages: WatchChatMessage[];
   createdAtMs: number;
 }
 

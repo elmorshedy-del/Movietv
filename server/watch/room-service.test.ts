@@ -159,22 +159,22 @@ describe("RoomService", () => {
     const { service } = deterministicService();
     const created = await service.createRoom(testMovie());
 
-    created.movie.title = "Mutated outside store";
-    created.timeline.seq = 99;
+    created.movie!.title = "Mutated outside store";
+    created.timeline!.seq = 99;
     created.participants.push({
       participantId: "fake",
       clientId: "fake",
       displayName: "Fake",
       connected: true,
-      userArmed: false,
+      micOn: false,
       mediaReady: false,
       playbackState: "joining",
       lastSeenAtMs: 0,
     });
 
     const stored = await service.getRoom(created.roomId);
-    expect(stored.movie.title).toBe("Test Movie");
-    expect(stored.timeline.seq).toBe(1);
+    expect(stored.movie!.title).toBe("Test Movie");
+    expect(stored.timeline!.seq).toBe(1);
     expect(stored.participants).toEqual([]);
   });
 

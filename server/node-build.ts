@@ -2,12 +2,6 @@ import path from "node:path";
 import * as express from "express";
 import { createServer } from "./index";
 import { closeHttpServer, createHttpServer } from "./http-server";
-import { InMemoryWatchRoomStore } from "./watch/in-memory-room-store";
-import { RoomService } from "./watch/room-service";
-import {
-  attachWatchSocketServer,
-  closeWatchSocketServer,
-} from "./watch/socket";
 import {
   attachWatchSocketProbe,
   closeWatchSocketProbe,
@@ -15,8 +9,10 @@ import {
   WATCH_SOCKET_PROBE_PAGE_PATH,
   watchSocketProbePageHtml,
 } from "./watch/socket-probe";
+import { createWatchTogether } from "./watch/together";
 
-const app = createServer();
+const watchTogether = createWatchTogether();
+const app = createServer({ watchRouter: watchTogether.router });
 const probeEnabled = isWatchSocketProbeEnabled();
 const port = Number(process.env.PORT ?? 3000);
 
@@ -27,9 +23,7 @@ if (probeEnabled) {
 }
 
 const httpServer = createHttpServer(app);
-const watchRoomStore = new InMemoryWatchRoomStore();
-const watchRoomService = new RoomService(watchRoomStore);
-const watchSocketServer = attachWatchSocketServer(httpServer, watchRoomService);
+watchTogether.attach(httpServer);
 
 if (probeEnabled) {
   attachWatchSocketProbe(httpServer);
@@ -75,7 +69,7 @@ async function shutdown(signal: NodeJS.Signals): Promise<void> {
     // Close permanent realtime clients first, then the deployment-only probe,
     // then the shared HTTP transport. Upgraded sockets must not outlive HTTP
     // shutdown and Socket.IO must not own the public server's lifecycle.
-    await closeWatchSocketServer(watchSocketServer);
+    await watchTogether.close();
     await closeWatchSocketProbe(httpServer);
     await closeHttpServer(httpServer);
     process.exitCode = 0;

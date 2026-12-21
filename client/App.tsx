@@ -1,6 +1,7 @@
 import "./global.css";
 
 import { Toaster } from "@/components/ui/toaster";
+import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,7 +14,9 @@ import Favorites from "./pages/Favorites";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Watch from "./pages/Watch";
-import WatchTogether from "./pages/WatchTogether";
+
+// Only fetched by visitors who open the room; it carries the live connection.
+const WatchTogether = lazy(() => import("./pages/WatchTogether"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,7 +41,16 @@ const App = () => (
           <Route path="/" element={<Page><Index /></Page>} />
           <Route path="/browse/:sectionId" element={<Page><Browse /></Page>} />
           <Route path="/watch/:channelId" element={<Page><Watch /></Page>} />
-          <Route path="/watch-together" element={<Page><WatchTogether /></Page>} />
+          <Route
+            path="/watch-together"
+            element={
+              <Page>
+                <Suspense fallback={<div className="min-h-[72vh]" />}>
+                  <WatchTogether />
+                </Suspense>
+              </Page>
+            }
+          />
           <Route path="/favorites" element={<Page><Favorites /></Page>} />
 
           {/* Compatibility redirects from the Builder prototype. */}

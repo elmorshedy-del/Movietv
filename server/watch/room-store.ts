@@ -1,12 +1,24 @@
 import type { WatchMovie } from "@shared/watch/media";
-import type { RoomTimeline, WatchParticipant } from "@shared/watch/types";
+import type {
+  RoomTimeline,
+  WatchChatMessage,
+  WatchParticipant,
+} from "@shared/watch/types";
 
 export interface StoredWatchRoom {
   roomId: string;
   mode: "couple";
-  movie: WatchMovie;
-  timeline: RoomTimeline;
+  movie: WatchMovie | null;
+  timeline: RoomTimeline | null;
+  /** Highest epoch used so far, remembered while no movie is chosen. */
+  epochFloor?: number;
+  wantsPlaying: boolean;
+  /** People the couple chose not to wait for, until they are ready again. */
+  notWaitingFor: string[];
   participants: WatchParticipant[];
+  messages: WatchChatMessage[];
+  /** Where each movie was left, in seconds, keyed by movie id. */
+  progress: Record<string, number>;
   createdAtMs: number;
   updatedAtMs: number;
 }
@@ -39,12 +51,15 @@ export interface WatchRoomStore {
 export function cloneStoredWatchRoom(room: StoredWatchRoom): StoredWatchRoom {
   return {
     ...room,
-    movie: {
+    movie: room.movie && {
       ...room.movie,
       subtitles: room.movie.subtitles.map((track) => ({ ...track })),
       fingerprint: { ...room.movie.fingerprint },
     },
-    timeline: { ...room.timeline },
+    timeline: room.timeline && { ...room.timeline },
+    notWaitingFor: [...room.notWaitingFor],
     participants: room.participants.map((participant) => ({ ...participant })),
+    messages: room.messages.map((message) => ({ ...message })),
+    progress: { ...room.progress },
   };
 }

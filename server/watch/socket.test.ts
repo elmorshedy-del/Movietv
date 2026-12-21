@@ -191,7 +191,7 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     client.emit("watch:state-request", { roomId: room.roomId });
     const snapshot = await snapshotPromise;
 
-    expect(snapshot.timeline.seq).toBe(1);
+    expect(snapshot.timeline?.seq).toBe(1);
     expect(snapshot.participants).toHaveLength(1);
   });
 
