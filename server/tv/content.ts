@@ -150,7 +150,7 @@ const MOODS: TvCategoryCard[] = [
   { id: "movie-night", title: "Movie night", to: "/browse/movies" },
   { id: "arabic", title: "Egypt, Tunisia & more", to: "/browse/arabic" },
   { id: "american", title: "American shows", to: "/browse/us-tv" },
-  { id: "reality", title: "Reality & style", to: "/browse/style-reality" },
+  { id: "reality", title: "Reality & lifestyle", to: "/browse/style-reality" },
   { id: "food", title: "Food & home", to: "/browse/food-home" },
   { id: "documentaries", title: "Documentaries", to: "/browse/discover" },
 ];
@@ -198,7 +198,7 @@ const SECTION_LIST: SectionDefinition[] = [
   },
   {
     id: "style-reality",
-    title: "Reality & style",
+    title: "Reality & lifestyle",
     channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us"],
   },
   {
