@@ -7,7 +7,8 @@ import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
 import HomeRow from "@/components/tv/HomeRow";
 import ProgressBar from "@/components/tv/ProgressBar";
-import { greetingAt, HER_NAME, WELCOME_LINE } from "@/lib/site";
+import { nameForThisVisit } from "@/lib/her-name";
+import { greetingAt, WELCOME_LINE } from "@/lib/site";
 import { fetchHome, useChannels } from "@/lib/tv-api";
 import { getFavoriteChannelIds, getRecentChannelIds, useChannelIds } from "@/lib/tv-preferences";
 
@@ -34,7 +35,7 @@ export default function Index() {
               {greetingAt(new Date())}
             </p>
             <h1 className="mt-2 font-script text-[72px] leading-[0.95] text-[#f8a8ae] sm:text-[88px]">
-              {HER_NAME}
+              {nameForThisVisit()}
             </h1>
             <p className="mt-4 text-[16px] leading-6 text-white/75">{WELCOME_LINE}</p>
             <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3">
