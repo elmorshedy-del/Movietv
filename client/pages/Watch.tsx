@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Heart, RotateCw } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import Artwork from "@/components/tv/Artwork";
 import ChannelLogo from "@/components/tv/ChannelLogo";
 import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
@@ -10,6 +11,7 @@ import LivePlayer from "@/components/tv/LivePlayer";
 import ProgressBar from "@/components/tv/ProgressBar";
 import { RoseButton } from "@/components/watch/ui";
 import { artworkUrl } from "@/lib/artwork";
+import { brandBackground } from "@/lib/channel-brand";
 import { formatClock, formatRange } from "@/lib/guide";
 import { fetchPlayback, useSection, useTimeline } from "@/lib/tv-api";
 import { isFavoriteChannel, recordRecentChannel, toggleFavoriteChannel } from "@/lib/tv-preferences";
@@ -108,6 +110,27 @@ function WatchChannel({ channelId }: { channelId: string }) {
                 <RotateCw className="h-4 w-4" /> Try again
               </RoseButton>
             </div>
+          </div>
+        ) : playback.data?.preview ? (
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl" style={{ background: brandBackground(channelId) }}>
+            {onNow?.programme.image ? (
+              <Artwork
+                key={onNow.programme.image}
+                image={onNow.programme.image}
+                sizes="(min-width: 1120px) 1064px, 100vw"
+                className="absolute inset-0 h-full w-full"
+              />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center pb-12">
+                <ChannelLogo channel={playback.data.channel} className="text-[26px] sm:text-[48px]" />
+              </span>
+            )}
+            <p
+              role="status"
+              className="absolute inset-x-0 bottom-0 bg-[linear-gradient(transparent,rgba(8,4,5,.92)_55%)] px-5 pb-4 pt-14 text-[15px] font-medium text-white sm:px-6 sm:pb-5"
+            >
+              Preview. The channel plays here once the TV subscription is back.
+            </p>
           </div>
         ) : playback.data ? (
           <LivePlayer

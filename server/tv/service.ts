@@ -16,6 +16,7 @@ import {
   type CatalogChannel,
 } from "./catalog";
 import { getProgrammes, isGuideReady, programmesAt, programmesBetween, refreshGuide } from "./guide";
+import { PREVIEW_STREAM } from "./preview";
 
 function resolveSummary(id: string, catalog: CatalogChannel[]): TvChannelSummary | null {
   const definition = getChannelDefinition(id);
@@ -134,6 +135,19 @@ export async function getChannelPlayback(
   const candidates = rankChannelCandidates(definition, catalog);
   if (!candidates.length) {
     throw new Error(`${definition.label} is not available in the current catalog`);
+  }
+
+  if (candidates[0].streamId === PREVIEW_STREAM) {
+    return {
+      ok: true,
+      preview: true,
+      channel: summarizeChannel(definition, candidates[0]),
+      streamId: PREVIEW_STREAM,
+      playbackUrl: null,
+      tsPlaybackUrl: null,
+      variantIndex: 0,
+      variantCount: 1,
+    };
   }
 
   const start = Math.max(0, Math.min(requestedVariant, candidates.length - 1));

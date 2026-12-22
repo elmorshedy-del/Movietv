@@ -42,3 +42,10 @@ To give a channel a schedule, add it to `GUIDE_CHANNELS` after checking that the
 `TV_GUIDE_ORIGIN` optionally overrides where the schedule files are downloaded from.
 
 No IPTV credentials belong in this repository.
+
+## Preview without the provider
+
+With `TV_PREVIEW=1` the site shows every channel with its real schedule while the
+provider's list can't load; opening one shows a picture instead of playing. The
+real channels take over within a minute of returning. Remove the variable once
+the subscription is back, so an outage is reported honestly.

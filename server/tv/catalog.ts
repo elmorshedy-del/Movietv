@@ -1,3 +1,4 @@
+import { previewCatalog } from "./preview";
 import type { TvChannelCodec, TvChannelQuality, TvChannelSummary } from "@shared/tv";
 import { getChannelSections, type ChannelDefinition } from "./content";
 
@@ -180,6 +181,11 @@ export async function loadCatalog(): Promise<CatalogChannel[]> {
       return rows;
     } catch (error) {
       if (cache && cache.staleUntil > Date.now()) return cache.rows;
+      if (process.env.TV_PREVIEW === "1") {
+        // Kept for a minute only, so the real channels take over soon after they return.
+        cache = { rows: previewCatalog(), freshUntil: Date.now() + 60_000, staleUntil: 0 };
+        return cache.rows;
+      }
       throw error;
     } finally {
       inFlight = null;

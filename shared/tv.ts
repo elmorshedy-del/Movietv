@@ -107,6 +107,8 @@ export interface TvTimelineResponse {
 
 export interface TvPlaybackResponse {
   ok: true;
+  /** The channel is only here to look at; there is nothing to play yet. */
+  preview?: boolean;
   channel: TvChannelSummary;
   streamId: string;
   playbackUrl: string | null;
