@@ -151,7 +151,7 @@ const MOODS: TvCategoryCard[] = [
   { id: "arabic", title: "Something in Arabic", to: "/browse/arabic" },
   { id: "america", title: "What America's watching", to: "/browse/us-tv" },
   { id: "guilty", title: "Guilty pleasures", to: "/browse/style-reality" },
-  { id: "hungry", title: "Getting hungry", to: "/browse/food-home" },
+  { id: "cozy", title: "Cozy at home", to: "/browse/food-home" },
   { id: "true", title: "True stories", to: "/browse/discover" },
 ];
 
@@ -203,7 +203,7 @@ const SECTION_LIST: SectionDefinition[] = [
   },
   {
     id: "food-home",
-    title: "Getting hungry",
+    title: "Cozy at home",
     channelIds: ["hgtv", "food-network", "fatafeat", "cbc-sofra"],
   },
   {

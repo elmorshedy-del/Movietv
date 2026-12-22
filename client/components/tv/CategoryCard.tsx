@@ -14,7 +14,7 @@ const COLORS: Record<string, string> = {
   arabic: "#0b332e",
   america: "#141f45",
   guilty: "#401034",
-  hungry: "#43210a",
+  cozy: "#43210a",
   true: "#12321c",
 };
 
