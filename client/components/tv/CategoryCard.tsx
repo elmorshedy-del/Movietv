@@ -12,10 +12,10 @@ import { useGuide } from "./GuideProvider";
 const COLORS: Record<string, string> = {
   "movie-night": "#3a0d16",
   arabic: "#0b332e",
-  america: "#141f45",
-  guilty: "#401034",
-  cozy: "#43210a",
-  true: "#12321c",
+  american: "#141f45",
+  reality: "#401034",
+  food: "#43210a",
+  documentaries: "#12321c",
 };
 
 interface Showing {
@@ -58,7 +58,7 @@ export default function CategoryCard({ item }: { item: TvCategoryCard }) {
         }}
       />
       <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-        <span className="block max-w-[210px] font-display text-[23px] leading-[1.15] text-white sm:text-[26px]">
+        <span className="block max-w-[210px] text-balance font-display text-[23px] leading-[1.15] text-white sm:text-[26px]">
           {item.title}
         </span>
         {titles.length ? (

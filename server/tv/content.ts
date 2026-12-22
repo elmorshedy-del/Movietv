@@ -148,11 +148,11 @@ export const CHANNELS: Record<string, ChannelDefinition> = {
 
 const MOODS: TvCategoryCard[] = [
   { id: "movie-night", title: "Movie night", to: "/browse/movies" },
-  { id: "arabic", title: "Something in Arabic", to: "/browse/arabic" },
-  { id: "america", title: "What America's watching", to: "/browse/us-tv" },
-  { id: "guilty", title: "Guilty pleasures", to: "/browse/style-reality" },
-  { id: "cozy", title: "Cozy at home", to: "/browse/food-home" },
-  { id: "true", title: "True stories", to: "/browse/discover" },
+  { id: "arabic", title: "Egypt, Tunisia & more", to: "/browse/arabic" },
+  { id: "american", title: "American shows", to: "/browse/us-tv" },
+  { id: "reality", title: "Reality & style", to: "/browse/style-reality" },
+  { id: "food", title: "Food & home", to: "/browse/food-home" },
+  { id: "documentaries", title: "Documentaries", to: "/browse/discover" },
 ];
 
 export const HOME_ROWS: HomeRowDefinition[] = [
@@ -165,7 +165,7 @@ export const HOME_ROWS: HomeRowDefinition[] = [
   },
   {
     id: "arabic",
-    title: "Egypt, Tunisia & Arabic",
+    title: "Egypt, Tunisia & more",
     to: "/browse/arabic",
     kind: "channels",
     channelIds: ["rotana-cinema-eg", "mbc-masr", "mbc-4", "dmc", "el-hiwar", "attessia", "cbc-sofra"],
@@ -193,17 +193,17 @@ const SECTION_LIST: SectionDefinition[] = [
   },
   {
     id: "us-tv",
-    title: "Shows",
+    title: "American shows",
     channelIds: ["abc-us", "nbc-us", "e-entertainment", "amc-us", "fx-us", "fxx-us", "usa-network", "freeform-us", "oxygen-us"],
   },
   {
     id: "style-reality",
-    title: "Guilty pleasures",
+    title: "Reality & style",
     channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us"],
   },
   {
     id: "food-home",
-    title: "Cozy at home",
+    title: "Food & home",
     channelIds: ["hgtv", "food-network", "fatafeat", "cbc-sofra"],
   },
   {
@@ -218,7 +218,7 @@ const SECTION_LIST: SectionDefinition[] = [
   },
   {
     id: "arabic",
-    title: "Egypt, Tunisia & Arabic",
+    title: "Egypt, Tunisia & more",
     channelIds: ["rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max", "mbc-masr", "mbc-masr-2", "mbc-4", "dmc", "dmc-drama", "on-e", "on-drama", "el-hiwar", "attessia", "nessma", "hannibal", "tunisia-national-1", "cbc-sofra"],
   },
 ];
