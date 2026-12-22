@@ -147,12 +147,12 @@ export const CHANNELS: Record<string, ChannelDefinition> = {
 };
 
 const MOODS: TvCategoryCard[] = [
-  { id: "movie-night", title: "Movie night", to: "/browse/movies", icon: "movie" },
-  { id: "arabic", title: "Egypt & Tunisia", to: "/browse/arabic", icon: "arabic" },
-  { id: "talk", title: "American shows", to: "/browse/us-tv", icon: "talk" },
-  { id: "fashion", title: "Style & reality", to: "/browse/style-reality", icon: "fashion" },
-  { id: "food", title: "Cooking & home", to: "/browse/food-home", icon: "food" },
-  { id: "discover", title: "True stories", to: "/browse/discover", icon: "discover" },
+  { id: "movie-night", title: "Movie night", to: "/browse/movies" },
+  { id: "arabic", title: "Something in Arabic", to: "/browse/arabic" },
+  { id: "america", title: "What America's watching", to: "/browse/us-tv" },
+  { id: "guilty", title: "Guilty pleasures", to: "/browse/style-reality" },
+  { id: "hungry", title: "Getting hungry", to: "/browse/food-home" },
+  { id: "true", title: "True stories", to: "/browse/discover" },
 ];
 
 export const HOME_ROWS: HomeRowDefinition[] = [
@@ -198,12 +198,12 @@ const SECTION_LIST: SectionDefinition[] = [
   },
   {
     id: "style-reality",
-    title: "Style & reality",
+    title: "Guilty pleasures",
     channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us"],
   },
   {
     id: "food-home",
-    title: "Cooking & home",
+    title: "Getting hungry",
     channelIds: ["hgtv", "food-network", "fatafeat", "cbc-sofra"],
   },
   {

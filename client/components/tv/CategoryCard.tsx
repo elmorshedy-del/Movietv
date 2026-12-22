@@ -1,47 +1,95 @@
-import { Clapperboard, Globe2, Mic2, MoonStar, Shirt, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import type { TvCategoryCard } from "@shared/tv";
+import type { TvCategoryCard, TvChannelSummary } from "@shared/tv";
+import { brandBackground } from "@/lib/channel-brand";
+import type { OnNow } from "@/lib/guide";
+import { useSection } from "@/lib/tv-api";
+import Artwork from "./Artwork";
+import ChannelLogo from "./ChannelLogo";
+import { useGuide } from "./GuideProvider";
 
-const ICONS: Record<TvCategoryCard["icon"], LucideIcon> = {
-  movie: Clapperboard,
-  talk: Mic2,
-  fashion: Shirt,
-  food: UtensilsCrossed,
-  discover: Globe2,
-  arabic: MoonStar,
+/** Each mood's own light: the colour its wall of shows fades into. */
+const COLORS: Record<string, string> = {
+  "movie-night": "#3a0d16",
+  arabic: "#0b332e",
+  america: "#141f45",
+  guilty: "#401034",
+  hungry: "#43210a",
+  true: "#12321c",
 };
 
-const PHOTOS: Record<TvCategoryCard["icon"], string> = {
-  movie: "photo-1489599849927-2ee91cede3ba",
-  talk: "photo-1478737270239-2f02b77fc618",
-  fashion: "photo-1496747611176-843222e1e57c",
-  food: "photo-1504674900247-0877df9cc836",
-  discover: "photo-1469474968028-56623f02e42e",
-  arabic: "photo-1572252009286-268acec5ca0a",
-};
+interface Showing {
+  channel: TvChannelSummary;
+  onNow: OnNow | null;
+}
 
+/** A mood, pictured by what is on in it this minute. */
 export default function CategoryCard({ item }: { item: TvCategoryCard }) {
-  const Icon = ICONS[item.icon];
+  const guide = useGuide();
+  const section = item.to.split("/").pop()!;
+  const showing: Showing[] = (useSection("all").data?.channels ?? [])
+    .filter((channel) => channel.sections.includes(section))
+    .map((channel) => ({ channel, onNow: guide.onNow(channel.id) }))
+    // Pictures first, then shows without one, then channels without a schedule.
+    .sort((a, b) => rank(a) - rank(b));
+  const titles = [...new Set(showing.flatMap(({ onNow }) => onNow?.programme.title ?? []))].slice(0, 2);
+  const color = COLORS[item.id] ?? "#2a1b1e";
 
   return (
     <Link
       to={item.to}
       data-tv-category-card
-      className="group relative flex aspect-video w-[232px] shrink-0 items-end overflow-hidden rounded-xl sm:w-[272px] border border-white/[0.07] bg-[#2a1b1e] p-3.5 outline-none transition-colors duration-200 hover:border-[#ef7f8d]/45 focus-visible:ring-2 focus-visible:ring-[#f47f8c]"
+      style={{ backgroundColor: color }}
+      className="group relative block h-[176px] w-[300px] shrink-0 overflow-hidden rounded-2xl outline-none ring-1 ring-inset ring-white/[0.08] focus-visible:ring-2 focus-visible:ring-[#f47f8c] sm:h-[196px] sm:w-auto"
     >
-      {/* Seen only while the photo loads, or if it can't. */}
-      <Icon className="absolute left-1/2 top-9 h-10 w-10 -translate-x-1/2 text-white/20" strokeWidth={1.3} aria-hidden="true" />
-      <img
-        src={`https://images.unsplash.com/${PHOTOS[item.icon]}?auto=format&fit=crop&w=640&q=80`}
-        alt=""
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover brightness-90 transition-transform duration-500 motion-safe:group-hover:scale-105"
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
+      <span
+        aria-hidden="true"
+        className="absolute -right-6 -top-10 grid w-[300px] rotate-[-9deg] grid-cols-2 gap-2 transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.05]"
+      >
+        {showing.slice(0, 6).map((entry, index) => (
+          // The second column sits lower, so the wall doesn't read as a table.
+          <WallTile key={entry.channel.id} {...entry} lowered={index % 2 === 1} />
+        ))}
+      </span>
+      <span
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(90deg, ${color} 8%, ${color}b3 34%, transparent 64%), linear-gradient(0deg, ${color} 6%, transparent 62%)`,
         }}
       />
-      <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(12,8,9,.9)_100%)]" />
-      <span className="relative text-[18px] font-semibold leading-6 text-white">{item.title}</span>
+      <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+        <span className="block max-w-[210px] font-display text-[23px] leading-[1.15] text-white sm:text-[26px]">
+          {item.title}
+        </span>
+        {titles.length ? (
+          <span className="mt-1.5 block truncate text-[13px] leading-5 text-white/75">{titles.join(" · ")}</span>
+        ) : null}
+      </span>
     </Link>
+  );
+}
+
+const rank = ({ onNow }: Showing) => (onNow?.programme.image ? 0 : onNow ? 1 : 2);
+
+function WallTile({ channel, onNow, lowered }: Showing & { lowered: boolean }) {
+  const [failedImage, setFailedImage] = useState<string>();
+  const image = onNow?.programme.image;
+  return (
+    <span
+      className={`relative grid aspect-video place-items-center overflow-hidden rounded-lg ${lowered ? "translate-y-7" : ""}`}
+      style={{ background: brandBackground(channel.id) }}
+    >
+      {image && image !== failedImage ? (
+        <Artwork
+          key={image}
+          image={image}
+          sizes="150px"
+          onFail={() => setFailedImage(image)}
+          className="absolute inset-0 h-full w-full"
+        />
+      ) : (
+        <ChannelLogo channel={channel} small className="text-[13px]" />
+      )}
+    </span>
   );
 }

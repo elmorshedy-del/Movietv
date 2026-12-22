@@ -82,7 +82,7 @@ function validateDesktopStyle(metrics) {
 
   if (metrics.categoryCards.length >= 2) {
     const [a, b] = metrics.categoryCards;
-    assertMetric("desktop category card width", a.width, 272, 0.5);
+    assertMetric("desktop category card width", a.width, 378.3, 0.7);
     assertMetric("desktop category card gap", b.x - (a.x + a.width), 16, 0.75);
   } else {
     failures.push("desktop: not enough category cards for geometry calibration");

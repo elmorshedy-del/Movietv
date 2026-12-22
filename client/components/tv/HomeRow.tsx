@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TvHomeRow } from "@shared/tv";
+import { cn } from "@/lib/utils";
 import CategoryCard from "./CategoryCard";
 import ChannelCard from "./ChannelCard";
 
@@ -55,7 +56,11 @@ export default function HomeRow({ row }: { row: TvHomeRow }) {
         </div>
       </div>
 
-      <div ref={shelf} className="scrollbar-none flex gap-4 overflow-x-auto px-5 py-1 sm:px-7">
+      <div ref={shelf} className={cn(
+          "scrollbar-none flex gap-4 overflow-x-auto px-5 py-1 sm:px-7",
+          row.kind === "categories" && "sm:grid sm:grid-cols-2 lg:grid-cols-3",
+        )}
+      >
         {row.kind === "channels"
           ? row.items.map((channel) => <ChannelCard key={channel.id} channel={channel} />)
           : row.items.map((item) => <CategoryCard key={item.id} item={item} />)}

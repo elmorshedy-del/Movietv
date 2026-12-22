@@ -17,20 +17,10 @@ export interface TvChannelSummary {
   codec: TvChannelCodec;
 }
 
-export type TvCategoryIcon =
-  | "movie"
-  | "talk"
-  | "fashion"
-  | "food"
-  | "discover"
-  | "arabic";
-
 export interface TvCategoryCard {
   id: string;
   title: string;
   to: string;
-  icon: TvCategoryIcon;
-  image?: string;
 }
 
 export interface TvChannelRow {
