@@ -9,7 +9,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import { GuideProvider } from "@/components/tv/GuideProvider";
-import Browse from "./pages/Browse";
 import Favorites from "./pages/Favorites";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -18,6 +17,29 @@ import Watch from "./pages/Watch";
 
 // Only fetched by visitors who open the room; it carries the live connection.
 const WatchTogether = lazy(() => import("./pages/WatchTogether"));
+
+/** Addresses from earlier versions of the site, so old links still open something. */
+const MOVED = {
+  "/browse/movies": "/now/movies",
+  "/browse/premium": "/now/movies",
+  "/browse/us-tv": "/now/shows",
+  "/browse/arabic": "/now/arabic",
+  "/browse/style-reality": "/now/reality",
+  "/browse/lifestyle": "/now/reality",
+  "/browse/food-home": "/now/food",
+  "/browse/discover": "/now/documentaries",
+  "/browse/all": "/now",
+  "/movies": "/now/movies",
+  "/tv-shows": "/now/shows",
+  "/talk-shows": "/now/shows",
+  "/arabic-content": "/now/arabic",
+  "/lifestyle": "/now/reality",
+  "/cooking": "/now/food",
+  "/documentaries": "/now/documentaries",
+  "/live-tv": "/now",
+  "/watchlist": "/favorites",
+  "/profile": "/favorites",
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,8 +63,7 @@ const App = () => (
         <GuideProvider>
           <Routes>
             <Route path="/" element={<Page><Index /></Page>} />
-            <Route path="/browse/:sectionId" element={<Page><Browse /></Page>} />
-            <Route path="/now" element={<Page><Now /></Page>} />
+            <Route path="/now/:sectionId?" element={<Page><Now /></Page>} />
             <Route path="/watch/:channelId" element={<Page><Watch /></Page>} />
             <Route
               path="/watch-together"
@@ -56,19 +77,9 @@ const App = () => (
             />
             <Route path="/favorites" element={<Page><Favorites /></Page>} />
 
-            {/* Compatibility redirects from the Builder prototype. */}
-            <Route path="/movies" element={<Navigate to="/browse/movies" replace />} />
-            <Route path="/tv-shows" element={<Navigate to="/browse/us-tv" replace />} />
-            <Route path="/live-tv" element={<Navigate to="/browse/all" replace />} />
-            <Route path="/lifestyle" element={<Navigate to="/browse/lifestyle" replace />} />
-            <Route path="/cooking" element={<Navigate to="/browse/lifestyle" replace />} />
-            <Route path="/documentaries" element={<Navigate to="/browse/discover" replace />} />
-            <Route path="/talk-shows" element={<Navigate to="/browse/us-tv" replace />} />
-            <Route path="/arabic-content" element={<Navigate to="/browse/arabic" replace />} />
-            <Route path="/watchlist" element={<Navigate to="/favorites" replace />} />
-
-            <Route path="/profile" element={<Navigate to="/favorites" replace />} />
-            <Route path="/browse/premium" element={<Navigate to="/browse/movies" replace />} />
+            {Object.entries(MOVED).map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
             <Route path="*" element={<Page><NotFound /></Page>} />
           </Routes>
         </GuideProvider>

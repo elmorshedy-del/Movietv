@@ -64,7 +64,7 @@ jobs:
           const all = JSON.parse(fs.readFileSync('/tmp/all.json', 'utf8'));
           if (!home.ok || !all.ok) throw new Error('TV metadata API not ok');
 
-          const live = home.rows.filter(r => r.kind === 'channels').flatMap(r => r.items || []);
+          const live = home.rows.flatMap(r => r.items || []);
           if (live.length < 10) throw new Error(`too few home channels resolved: ${live.length}`);
           if (all.channels.length < 25) throw new Error(`too few total curated channels resolved: ${all.channels.length}`);
           if (all.missingChannels.length) {

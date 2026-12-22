@@ -21,11 +21,12 @@ export default function Billboard({ channel, onNow }: Feature) {
       data-tv-billboard
       className="group relative block overflow-hidden rounded-2xl bg-[#1c1214] outline-none focus-visible:ring-2 focus-visible:ring-[#f47f8c] lg:absolute lg:inset-y-0 lg:right-0 lg:w-[66%] lg:rounded-none lg:bg-transparent"
     >
+      {/* Starts a pixel in, or a thin line of it shows beside the shade above it. */}
       <Artwork
         key={programme.image}
         image={programme.image!}
         sizes="(min-width: 1024px) 66vw, 100vw"
-        className="aspect-video w-full lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-[50%_25%]"
+        className="aspect-video w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[calc(100%-1px)] lg:object-[50%_25%]"
       />
       <span className="absolute inset-0 hidden lg:block lg:bg-[linear-gradient(90deg,#0d090a_0%,rgba(13,9,10,.7)_22%,transparent_52%),linear-gradient(180deg,rgba(13,9,10,.25)_0%,transparent_30%,rgba(13,9,10,.8)_76%,#0d090a_99%)]" />
       <span className="flex items-end gap-4 p-4 sm:p-5 lg:absolute lg:bottom-0 lg:right-[max(28px,calc((100vw-1167px)/2))] lg:w-[430px] lg:p-0 lg:pb-9">

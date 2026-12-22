@@ -1,4 +1,4 @@
-import type { TvCategoryCard } from "@shared/tv";
+import { TV_SECTIONS, type TvSectionId } from "../../shared/tv";
 import { getChannelLogoSources } from "./logos";
 
 /**
@@ -19,23 +19,6 @@ export interface ChannelDefinition {
   brandIcon?: string;
   logoSources?: string[];
 }
-
-export interface ChannelRowDefinition {
-  id: string;
-  title: string;
-  to?: string;
-  kind: "channels";
-  channelIds: string[];
-}
-
-export interface CategoryRowDefinition {
-  id: string;
-  title: string;
-  kind: "categories";
-  items: TvCategoryCard[];
-}
-
-export type HomeRowDefinition = ChannelRowDefinition | CategoryRowDefinition;
 
 export interface SectionDefinition {
   id: string;
@@ -146,98 +129,35 @@ export const CHANNELS: Record<string, ChannelDefinition> = {
   tunis1: channel("tunisia-national-1", "El Watania 1", ["Tunisia National 1 [TN]", "Tunisia National 1", "El Watania 1", "Watania 1"]),
 };
 
-const MOODS: TvCategoryCard[] = [
-  { id: "movie-night", title: "Movie night", to: "/browse/movies" },
-  { id: "arabic", title: "Egypt, Tunisia & more", to: "/browse/arabic" },
-  { id: "american", title: "American shows", to: "/browse/us-tv" },
-  { id: "reality", title: "Reality & lifestyle", to: "/browse/style-reality" },
-  { id: "food", title: "Food & home", to: "/browse/food-home" },
-  { id: "documentaries", title: "Documentaries", to: "/browse/discover" },
-];
-
-export const HOME_ROWS: HomeRowDefinition[] = [
-  {
-    id: "movies",
-    title: "Movies",
-    to: "/browse/movies",
-    kind: "channels",
-    channelIds: ["hbo", "showtime", "starz-cinema", "osn-movies-premiere", "netflix-arabic-1", "bein-movies-premiere", "sky-cinema-premiere"],
-  },
-  {
-    id: "arabic",
-    title: "Egypt, Tunisia & more",
-    to: "/browse/arabic",
-    kind: "channels",
-    channelIds: ["rotana-cinema-eg", "mbc-masr", "mbc-4", "dmc", "el-hiwar", "attessia", "cbc-sofra"],
-  },
-  {
-    id: "moods",
-    title: "What are you in the mood for?",
-    kind: "categories",
-    items: MOODS,
-  },
-  {
-    id: "shows",
-    title: "American shows",
-    to: "/browse/us-tv",
-    kind: "channels",
-    channelIds: ["abc-us", "nbc-us", "e-entertainment", "fx-us", "freeform-us", "usa-network", "amc-us"],
-  },
-];
-
-const SECTION_LIST: SectionDefinition[] = [
-  {
-    id: "movies",
-    title: "Movies",
-    channelIds: ["hbo", "hbo-signature", "showtime", "showtime-women", "starz-cinema", "starz-comedy", "osn-movies-premiere", "osn-yahala-aflam", "bein-movies-premiere", "sky-cinema-premiere", "netflix-arabic-1", "netflix-cinema", "rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max"],
-  },
-  {
-    id: "us-tv",
-    title: "American shows",
-    channelIds: ["abc-us", "nbc-us", "e-entertainment", "amc-us", "fx-us", "fxx-us", "usa-network", "freeform-us", "oxygen-us"],
-  },
-  {
-    id: "style-reality",
-    title: "Reality & lifestyle",
-    channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us"],
-  },
-  {
-    id: "food-home",
-    title: "Food & home",
-    channelIds: ["hgtv", "food-network", "fatafeat", "cbc-sofra"],
-  },
-  {
-    id: "lifestyle",
-    title: "Lifestyle",
-    channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us", "hgtv", "food-network", "fatafeat", "cbc-sofra"],
-  },
-  {
-    id: "discover",
-    title: "Documentaries",
-    channelIds: ["bbc-earth", "discovery", "discovery-science", "discovery-id", "nat-geo-wild", "nat-geo", "animal-planet", "history", "travel-channel"],
-  },
-  {
-    id: "arabic",
-    title: "Egypt, Tunisia & more",
-    channelIds: ["rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max", "mbc-masr", "mbc-masr-2", "mbc-4", "dmc", "dmc-drama", "on-e", "on-drama", "el-hiwar", "attessia", "nessma", "hannibal", "tunisia-national-1", "cbc-sofra"],
-  },
-];
-
-const allIds = [...new Set(SECTION_LIST.flatMap((section) => section.channelIds))];
+/**
+ * Every channel has one home, so nothing shows up twice. The best-known come
+ * first: this is also the order on the home page. Names are in shared/tv.ts.
+ */
+const SECTION_CHANNELS: Record<TvSectionId, string[]> = {
+  // Films in English, including the Arab channels that show Hollywood.
+  movies: ["hbo", "showtime", "starz-cinema", "mbc-2", "sky-cinema-premiere", "mbc-max", "osn-movies-premiere", "bein-movies-premiere", "netflix-cinema", "hbo-signature", "showtime-women", "starz-comedy"],
+  shows: ["abc-us", "nbc-us", "fx-us", "amc-us", "freeform-us", "usa-network", "fxx-us"],
+  // Films and shows in Arabic.
+  arabic: ["rotana-cinema-eg", "mbc-masr", "mbc-4", "dmc", "el-hiwar", "attessia", "nessma", "on-e", "mbc-masr-2", "dmc-drama", "on-drama", "hannibal", "tunisia-national-1", "netflix-arabic-1", "rotana-classic", "nile-cinema", "art-aflam-1", "art-aflam-2", "art-cinema", "osn-yahala-aflam"],
+  reality: ["tlc", "e-entertainment", "osn-woman", "fashion-tv"],
+  food: ["food-network", "hgtv", "cbc-sofra", "fatafeat"],
+  // Oxygen is true crime, like Investigation Discovery.
+  documentaries: ["nat-geo", "discovery", "bbc-earth", "history", "animal-planet", "nat-geo-wild", "travel-channel", "discovery-science", "discovery-id", "oxygen-us"],
+};
 
 export const SECTIONS: Record<string, SectionDefinition> = Object.fromEntries(
   [
-    ...SECTION_LIST,
+    ...TV_SECTIONS.map(({ id, title }) => ({ id, title, channelIds: SECTION_CHANNELS[id] })),
     {
       id: "all",
       title: "All channels",
-      channelIds: allIds,
+      channelIds: TV_SECTIONS.flatMap(({ id }) => SECTION_CHANNELS[id]),
     },
   ].map((section) => [section.id, section]),
 );
 
-export function getChannelSections(id: string): string[] {
-  return SECTION_LIST.filter((section) => section.channelIds.includes(id)).map((section) => section.id);
+export function getChannelSection(channelId: string): TvSectionId | undefined {
+  return TV_SECTIONS.find(({ id }) => SECTION_CHANNELS[id].includes(channelId))?.id;
 }
 
 export function getChannelDefinition(id: string): ChannelDefinition | undefined {

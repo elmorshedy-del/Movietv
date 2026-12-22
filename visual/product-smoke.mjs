@@ -37,12 +37,7 @@ async function measureDesktopStyle(page) {
       return { fontFamily: s.fontFamily, fontSize: s.fontSize, lineHeight: s.lineHeight };
     };
     const channelCards = [...document.querySelectorAll('[data-tv-home-row="movies"] [data-tv-channel-card]')].slice(0, 2);
-    const categoryCards = [...document.querySelectorAll("[data-tv-category-card]")].slice(0, 2);
     const cardRects = channelCards.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.x, y: r.y, width: r.width, height: r.height };
-    });
-    const categoryRects = categoryCards.map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
@@ -54,7 +49,6 @@ async function measureDesktopStyle(page) {
       firstRowTitle: rect('[data-tv-home-row="movies"] h2'),
       firstRowTitleStyle: style('[data-tv-home-row="movies"] h2'),
       channelCards: cardRects,
-      categoryCards: categoryRects,
       footer: rect("[data-tv-footer]"),
     };
   });
@@ -78,14 +72,6 @@ function validateDesktopStyle(metrics) {
     assertMetric("desktop channel card gap", b.x - (a.x + a.width), 16, 0.75);
   } else {
     failures.push("desktop: not enough channel cards for geometry calibration");
-  }
-
-  if (metrics.categoryCards.length >= 2) {
-    const [a, b] = metrics.categoryCards;
-    assertMetric("desktop category card width", a.width, 378.3, 0.7);
-    assertMetric("desktop category card gap", b.x - (a.x + a.width), 16, 0.75);
-  } else {
-    failures.push("desktop: not enough category cards for geometry calibration");
   }
 
   const logoFamily = metrics.logoStyle?.fontFamily || "";
@@ -135,8 +121,11 @@ async function capture(name, viewport) {
 
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.locator('[data-tv-home-row="movies"]').waitFor({ timeout: 30_000 });
-  await page.locator('[data-tv-home-row="moods"]').waitFor({ timeout: 30_000 });
   await page.locator('[data-tv-home-row="arabic"]').waitFor({ timeout: 30_000 });
+  const links = await page
+    .locator('[data-tv-home-row] a[href^="/watch/"]')
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
+  if (new Set(links).size !== links.length) failures.push(`${name}: a channel is on the home page twice`);
   await page.evaluate(() => document.fonts?.ready);
 
   const liveLinks = page.locator('a[href^="/watch/"]');
@@ -156,8 +145,8 @@ async function capture(name, viewport) {
   if (pageWidth > viewport.width) failures.push(`${name}: what's on now is ${pageWidth}px wide`);
   await page.screenshot({ path: path.join(OUTPUT, `${name}-now.png`), fullPage: true });
 
-  await page.goto(new URL("/browse/movies", BASE_URL).toString(), { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Movies" }).waitFor({ timeout: 30_000 });
+  await page.goto(new URL("/now/movies", BASE_URL).toString(), { waitUntil: "domcontentloaded" });
+  await page.locator('[aria-current="page"]', { hasText: "Movies" }).waitFor({ timeout: 30_000 });
   await page.locator('a[href^="/watch/"]').first().waitFor({ timeout: 30_000 });
   const moviesCount = await page.locator('a[href^="/watch/"]').count();
   if (moviesCount < 5) failures.push(`${name}: movies resolved only ${moviesCount} channels`);

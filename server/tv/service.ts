@@ -1,13 +1,14 @@
-import type {
-  TvChannelSummary,
-  TvChannelsResponse,
-  TvGuideResponse,
-  TvTimelineResponse,
-  TvHomeResponse,
-  TvPlaybackResponse,
-  TvSectionResponse,
-} from "@shared/tv";
-import { getChannelDefinition, HOME_ROWS, SECTIONS } from "./content";
+import {
+  TV_SECTIONS,
+  type TvChannelSummary,
+  type TvChannelsResponse,
+  type TvGuideResponse,
+  type TvTimelineResponse,
+  type TvHomeResponse,
+  type TvPlaybackResponse,
+  type TvSectionResponse,
+} from "../../shared/tv";
+import { getChannelDefinition, SECTIONS } from "./content";
 import {
   fetchPlayback,
   loadCatalog,
@@ -50,17 +51,10 @@ export async function getHome(): Promise<TvHomeResponse> {
   const catalog = await loadCatalog();
   const missingChannels = new Set<string>();
 
-  const rows = HOME_ROWS.map((row) => {
-    if (row.kind === "categories") return row;
-    const resolved = resolveIds(row.channelIds, catalog);
-    resolved.missing.forEach((id) => missingChannels.add(id));
-    return {
-      id: row.id,
-      title: row.title,
-      to: row.to,
-      kind: "channels" as const,
-      items: resolved.channels,
-    };
+  const rows = TV_SECTIONS.map(({ id, title }) => {
+    const resolved = resolveIds(SECTIONS[id].channelIds, catalog);
+    resolved.missing.forEach((channelId) => missingChannels.add(channelId));
+    return { id, title, to: `/now/${id}`, items: resolved.channels };
   });
 
   return {

@@ -74,8 +74,8 @@ function WatchChannel({ channelId }: { channelId: string }) {
   const channels = all.data?.channels ?? [];
   const channel = playback.data?.channel ?? channels.find(({ id }) => id === channelId);
   const name = channel?.label ?? "This channel";
-  const kind = channel?.sections[channel.sections.length - 1];
-  const others = channels.filter((other) => other.id !== channelId && (!kind || other.sections.includes(kind)));
+  const section = channel?.section;
+  const others = channels.filter((other) => other.id !== channelId && (!section || other.section === section));
   const failed = playback.isError || playbackExhausted;
 
   return (
@@ -204,7 +204,7 @@ function WatchChannel({ channelId }: { channelId: string }) {
       </div>
 
       <div className="mx-auto w-full max-w-[1120px]">
-        <HomeRow row={{ id: "others", title: "Other channels", kind: "channels", items: others }} />
+        <HomeRow row={{ id: "others", title: "Other channels", items: others }} />
       </div>
     </div>
   );

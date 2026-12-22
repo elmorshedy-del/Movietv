@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHANNELS, HOME_ROWS, SECTIONS, getChannelDefinition } from "./content";
+import { TV_SECTIONS } from "../../shared/tv";
+import { CHANNELS, SECTIONS, getChannelSection } from "./content";
 
 describe("TV content configuration", () => {
   const definitions = Object.values(CHANNELS);
@@ -17,36 +18,20 @@ describe("TV content configuration", () => {
     }
   });
 
-  it("only references defined non-duplicated channels from home rows", () => {
-    for (const row of HOME_ROWS) {
-      if (row.kind !== "channels") continue;
-      expect(new Set(row.channelIds).size, row.id).toBe(row.channelIds.length);
-      for (const id of row.channelIds) {
-        expect(knownIds.has(id), `${row.id}: ${id}`).toBe(true);
-        expect(getChannelDefinition(id), `${row.id}: ${id}`).toBeDefined();
-      }
+  it("gives every channel on the site exactly one section", () => {
+    const placed = TV_SECTIONS.flatMap(({ id }) => SECTIONS[id].channelIds);
+    const twice = placed.filter((id, index) => placed.indexOf(id) !== index);
+    expect(twice).toEqual([]);
+    expect(placed.filter((id) => !knownIds.has(id))).toEqual([]);
+    expect(SECTIONS.all.channelIds).toEqual(placed);
+  });
+
+  it("tells each channel which section it is in", () => {
+    for (const { id } of TV_SECTIONS) {
+      expect(SECTIONS[id].channelIds.length, id).toBeGreaterThan(0);
+      for (const channelId of SECTIONS[id].channelIds) expect(getChannelSection(channelId), channelId).toBe(id);
     }
-  });
-
-  it("only references defined non-duplicated channels from sections", () => {
-    for (const section of Object.values(SECTIONS)) {
-      expect(new Set(section.channelIds).size, section.id).toBe(section.channelIds.length);
-      for (const id of section.channelIds) {
-        expect(knownIds.has(id), `${section.id}: ${id}`).toBe(true);
-      }
-    }
-  });
-
-  it("keeps home row ids unique", () => {
-    const ids = HOME_ROWS.map((row) => row.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  it("builds the all section from the union of curated sections", () => {
-    const curated = Object.values(SECTIONS)
-      .filter((section) => section.id !== "all")
-      .flatMap((section) => section.channelIds);
-    expect(new Set(SECTIONS.all.channelIds)).toEqual(new Set(curated));
+    expect(getChannelSection("no-such-channel")).toBeUndefined();
   });
 
   it("defines a deterministic logo fallback list for every channel", () => {
@@ -58,5 +43,4 @@ describe("TV content configuration", () => {
       }
     }
   });
-
 });

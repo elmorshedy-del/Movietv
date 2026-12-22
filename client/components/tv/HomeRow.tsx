@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TvHomeRow } from "@shared/tv";
-import { cn } from "@/lib/utils";
-import CategoryCard from "./CategoryCard";
 import ChannelCard from "./ChannelCard";
 
 export default function HomeRow({ row }: { row: TvHomeRow }) {
@@ -36,14 +34,15 @@ export default function HomeRow({ row }: { row: TvHomeRow }) {
     <section data-tv-home-row={row.id} className="mx-auto w-full max-w-[1223px] pt-10">
       <div className="mb-3.5 flex min-h-9 items-center justify-between gap-4 px-5 sm:px-7">
         <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-white sm:text-[22px]">{row.title}</h2>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {row.kind === "channels" && row.to ? (
-            <Link to={row.to} className="px-2 py-2 text-sm font-medium text-[#f0a0aa] hover:text-white">
-              See all
-            </Link>
-          ) : null}
-          {/* Fingers swipe; only a mouse needs arrows. */}
-          {canGo.back || canGo.forward ? (
+        {/* A row that fits has nothing more to see. */}
+        {canGo.back || canGo.forward ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {row.to ? (
+              <Link to={row.to} className="px-2 py-2 text-sm font-medium text-[#f0a0aa] hover:text-white">
+                See all
+              </Link>
+            ) : null}
+            {/* Fingers swipe; only a mouse needs arrows. */}
             <div className="hidden gap-1.5 [@media(hover:hover)]:flex">
               <ArrowButton label={`Scroll ${row.title} back`} disabled={!canGo.back} onClick={() => scroll(-1)}>
                 <ChevronLeft />
@@ -52,18 +51,14 @@ export default function HomeRow({ row }: { row: TvHomeRow }) {
                 <ChevronRight />
               </ArrowButton>
             </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
 
-      <div ref={shelf} className={cn(
-          "scrollbar-none flex gap-4 overflow-x-auto px-5 py-1 sm:px-7",
-          row.kind === "categories" && "sm:grid sm:grid-cols-2 lg:grid-cols-3",
-        )}
-      >
-        {row.kind === "channels"
-          ? row.items.map((channel) => <ChannelCard key={channel.id} channel={channel} />)
-          : row.items.map((item) => <CategoryCard key={item.id} item={item} />)}
+      <div ref={shelf} className="scrollbar-none flex gap-4 overflow-x-auto px-5 py-1 sm:px-7">
+        {row.items.map((channel) => (
+          <ChannelCard key={channel.id} channel={channel} />
+        ))}
       </div>
     </section>
   );

@@ -4,26 +4,23 @@ The MovieTV frontend never knows provider stream ids and never reads the full IP
 
 ## The three layers
 
-1. `content.ts` — product configuration. This is the only file normally edited to add/remove/reorder channels and home rows.
+1. `content.ts` — product configuration. This is the only file normally edited to add/remove/reorder channels.
 2. `catalog.ts` — provider adapter. It fetches the live KoraZero IPTV Lab catalog, caches it, resolves curated channel identities against changing provider names, and mints playback URLs only when a viewer opens a channel.
 3. `service.ts` — assembles product-facing home/section/playback responses. Routes in `server/routes/tv.ts` stay thin.
 
 ## Add a channel
 
 1. Add one `CHANNELS` entry with a stable product id, label, and one or more provider-name aliases.
-2. Add that id to any `HOME_ROWS` or `SECTIONS` list where it should appear.
+2. Add that id to the one `SECTION_CHANNELS` list where it belongs. The order there is the order on the site.
 3. Run `pnpm test` and `pnpm typecheck`.
 
 Do **not** copy a current provider `streamId` into configuration. The upstream catalog can rebuild those ids. The resolver deliberately matches identity from names and rejects excluded near-misses instead.
 
-## Add a home row
+## Add or rename a section
 
-Add one object to `HOME_ROWS`:
+The sections and their names are `TV_SECTIONS` in `shared/tv.ts`. The home page rows and the choices on "What's on now" both read that list, so they always match. A new section also needs its channels in `SECTION_CHANNELS`.
 
-- `kind: "channels"` + `channelIds` for a live-channel shelf.
-- `kind: "categories"` + `items` for editorial navigation cards.
-
-`client/components/tv/HomeRow.tsx` renders both generically; no homepage JSX rewrite is needed.
+A channel belongs to exactly one section; a test fails if it is listed twice.
 
 ## What's on now
 

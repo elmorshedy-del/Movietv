@@ -1,29 +1,25 @@
 import { Heart, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { SECTIONS } from "@/lib/sections";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import SearchDialog from "./SearchDialog";
 
 const NAV_LINKS = [
   { label: "Home", to: "/" },
-  ...SECTIONS.map(({ id, label }) => ({ label, to: `/browse/${id}` })),
+  { label: "What's on now", to: "/now" },
   { label: "Watch Together", to: "/watch-together" },
 ];
-/** Two more places the phone menu has room to spell out. */
-const PHONE_LINKS = [
-  NAV_LINKS[0],
-  { label: "What's on now", to: "/now" },
-  ...NAV_LINKS.slice(1),
-  { label: "Your favorites", to: "/favorites" },
-];
+/** The phone menu has room to spell out what the heart is. */
+const PHONE_LINKS = [...NAV_LINKS, { label: "Your favorites", to: "/favorites" }];
 
 const ICON_BUTTON =
   "grid h-11 w-11 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f47f8c] [&_svg]:h-[22px] [&_svg]:w-[22px]";
 
 export default function Header() {
   const { pathname } = useLocation();
+  // "What's on now" stays lit while she looks at one kind of channel.
+  const isCurrent = (to: string) => pathname === to || (to === "/now" && pathname.startsWith("/now/"));
 
   return (
     <header
@@ -34,21 +30,21 @@ export default function Header() {
         <Link
           to="/"
           data-tv-logo
-          className="mr-auto flex shrink-0 items-center gap-1.5 font-script text-[34px] leading-none text-[#f5e7df] lg:mr-9"
+          className="mr-auto flex shrink-0 items-center gap-1.5 font-script text-[34px] leading-none text-[#f5e7df] md:mr-9"
         >
           {SITE_NAME}
           <Heart className="h-5 w-5 -rotate-6 text-[#ef6f7d]" strokeWidth={1.7} aria-hidden="true" />
         </Link>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">
           {NAV_LINKS.map(({ label, to }) => (
             <Link
               key={to}
               to={to}
-              aria-current={pathname === to ? "page" : undefined}
+              aria-current={isCurrent(to) ? "page" : undefined}
               className={cn(
                 "flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[14px] font-medium text-white/70 transition-colors hover:text-white",
-                pathname === to && "bg-white/[0.08] text-white",
+                isCurrent(to) && "bg-white/[0.08] text-white",
               )}
             >
               {label}
@@ -67,7 +63,7 @@ export default function Header() {
         </Link>
 
         <Sheet>
-          <SheetTrigger aria-label="Open menu" className={cn(ICON_BUTTON, "lg:hidden")}>
+          <SheetTrigger aria-label="Open menu" className={cn(ICON_BUTTON, "md:hidden")}>
             <Menu strokeWidth={1.8} />
           </SheetTrigger>
           <SheetContent side="right" className="w-72 overflow-y-auto border-white/10 bg-[#100b0c]">
@@ -78,10 +74,10 @@ export default function Header() {
                 <SheetClose key={to} asChild>
                   <Link
                     to={to}
-                    aria-current={pathname === to ? "page" : undefined}
+                    aria-current={isCurrent(to) ? "page" : undefined}
                     className={cn(
                       "py-3 text-[17px] font-medium text-white/75 transition-colors hover:text-white",
-                      pathname === to && "text-[#f0a0aa]",
+                      isCurrent(to) && "text-[#f0a0aa]",
                     )}
                   >
                     {label}

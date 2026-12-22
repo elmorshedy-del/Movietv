@@ -29,7 +29,7 @@ export default function Index() {
   const rows = home.data?.rows ?? [];
   const { onNow } = useGuide();
   const feature = pickFeature(
-    [...favorites, ...recents, ...rows.flatMap((row) => (row.kind === "channels" ? row.items : []))],
+    [...favorites, ...recents, ...rows.flatMap((row) => row.items)],
     onNow,
   );
 
@@ -93,10 +93,10 @@ export default function Index() {
         </div>
       ) : (
         <>
-          <HomeRow row={{ id: "recent", title: "You watched these last", kind: "channels", items: recents }} />
+          <HomeRow row={{ id: "recent", title: "You watched these last", items: recents }} />
           {favoriteIds.length ? (
             <HomeRow
-              row={{ id: "favorites", title: "Your favorites", to: "/favorites", kind: "channels", items: favorites }}
+              row={{ id: "favorites", title: "Your favorites", to: "/favorites", items: favorites }}
             />
           ) : null}
           {rows.map((row) => (

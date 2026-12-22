@@ -1,17 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarClock, LayoutGrid } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { TV_SECTIONS } from "@shared/tv";
 import ChannelGrid, { ChannelGridLoading } from "@/components/tv/ChannelGrid";
 import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
 import PageHeading from "@/components/tv/PageHeading";
 import Timeline from "@/components/tv/Timeline";
-import { SECTIONS } from "@/lib/sections";
 import { useSection, useTimeline } from "@/lib/tv-api";
 import { getFavoriteChannelIds, useChannelIds } from "@/lib/tv-preferences";
 import { cn } from "@/lib/utils";
 
 export default function Now() {
-  const [type, setType] = useState("all");
+  // Kept in the address, so Back from a channel returns to the same choice.
+  const { sectionId } = useParams();
+  const section = TV_SECTIONS.find(({ id }) => id === sectionId)?.id;
+  const currentChoice = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    // On a phone the choices run off the side.
+    currentChoice.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [section]);
   const [view, setView] = useState<"tiles" | "timeline">("tiles");
   const all = useSection("all");
   const timeline = useTimeline(view === "timeline");
@@ -25,7 +33,7 @@ export default function Now() {
   const favoriteIds = useChannelIds(getFavoriteChannelIds);
 
   const channels = (all.data?.channels ?? [])
-    .filter((channel) => type === "all" || channel.sections.includes(type))
+    .filter((channel) => !section || channel.section === section)
     .sort((a, b) => Number(favoriteIds.includes(b.id)) - Number(favoriteIds.includes(a.id)));
   const listed = channels.filter((channel) => guide.onNow(channel.id));
   const unlisted = channels.filter((channel) => !guide.onNow(channel.id));
@@ -49,24 +57,25 @@ export default function Now() {
         <ChannelsDown onRetry={() => void all.refetch()} />
       ) : (
         <>
-          <div role="group" aria-label="Type of channel" className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-5 sm:mx-0 sm:px-0">
-            {[{ id: "all", label: "All" }, ...SECTIONS].map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={type === id}
-                onClick={() => setType(id)}
+          <nav aria-label="Type of channel" className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-5 sm:mx-0 sm:px-0">
+            {[{ id: undefined, title: "All" }, ...TV_SECTIONS].map(({ id, title }) => (
+              <Link
+                key={title}
+                ref={id === section ? currentChoice : undefined}
+                to={id ? `/now/${id}` : "/now"}
+                replace
+                aria-current={id === section ? "page" : undefined}
                 className={cn(
-                  "h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f47f8c]",
-                  type === id
+                  "flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#f47f8c]",
+                  id === section
                     ? "border-transparent bg-[#e8707f] text-[#1c0a0d]"
                     : "border-white/12 text-white/80 hover:bg-white/[0.08]",
                 )}
               >
-                {label}
-              </button>
+                {title}
+              </Link>
             ))}
-          </div>
+          </nav>
 
           {isLoading ? (
             <ChannelGridLoading />

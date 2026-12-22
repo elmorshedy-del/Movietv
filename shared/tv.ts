@@ -1,3 +1,18 @@
+/**
+ * The kinds of channel, in the order they appear everywhere: the rows on the
+ * home page and the choices on "What's on now". A channel belongs to one only.
+ */
+export const TV_SECTIONS = [
+  { id: "movies", title: "Movies" },
+  { id: "shows", title: "Shows" },
+  { id: "arabic", title: "Arabic" },
+  { id: "reality", title: "Reality & lifestyle" },
+  { id: "food", title: "Food & home" },
+  { id: "documentaries", title: "Documentaries" },
+] as const;
+
+export type TvSectionId = (typeof TV_SECTIONS)[number]["id"];
+
 export type TvChannelQuality = "4k" | "fhd" | "hd" | "sd" | "unknown";
 export type TvChannelCodec = "h264" | "h265" | "unknown";
 
@@ -10,36 +25,19 @@ export interface TvChannelSummary {
   icon?: string | null;
   brandIcon?: string | null;
   logoSources?: string[];
-  /** Sections the channel belongs to, most characteristic first. */
-  sections: string[];
+  section?: TvSectionId;
   available: boolean;
   quality: TvChannelQuality;
   codec: TvChannelCodec;
 }
 
-export interface TvCategoryCard {
-  id: string;
-  title: string;
-  to: string;
-}
-
-export interface TvChannelRow {
+export interface TvHomeRow {
   id: string;
   title: string;
   /** Where the row's title leads, when there is more to see. */
   to?: string;
-  kind: "channels";
   items: TvChannelSummary[];
 }
-
-export interface TvCategoryRow {
-  id: string;
-  title: string;
-  kind: "categories";
-  items: TvCategoryCard[];
-}
-
-export type TvHomeRow = TvChannelRow | TvCategoryRow;
 
 export interface TvHomeResponse {
   ok: true;
