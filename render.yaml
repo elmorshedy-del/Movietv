@@ -1,0 +1,25 @@
+# The website on Render with a disk that keeps the movies.
+# See docs/WATCH_TOGETHER_SETUP.md. Secrets are entered in Render, never here.
+services:
+  - type: web
+    name: for-you-tv
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: claude/fervent-mayer-sefvfh
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm build
+    startCommand: node dist/server/node-build.mjs
+    healthCheckPath: /api/ping
+    disk:
+      name: movies
+      mountPath: /var/data
+      sizeGB: 20
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: IPTV_UPSTREAM_ORIGIN
+        value: https://korazero.com
+      - key: WATCH_MEDIA_DIR
+        value: /var/data/movies
+      - key: WATCH_PASSCODE
+        sync: false

@@ -30,6 +30,13 @@ function hosting such as Netlify cannot hold the live connection.
 
 Run a single server instance: the live room is held in memory.
 
+## Turning it on (Render)
+
+`render.yaml` describes the whole site: the server plus a 20 GB disk for the movies,
+which are then streamed through the server. A disk needs a paid plan and can grow but
+not shrink. On the free plan the site works, but it sleeps after 15 quiet minutes and
+anything uploaded is lost when it does. `WATCH_PASSCODE` is entered in Render.
+
 ## Movies
 
 - MP4 only. H.264 picture with AAC sound plays everywhere. The upload window warns
