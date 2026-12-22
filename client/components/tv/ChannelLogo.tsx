@@ -1,51 +1,52 @@
 import { useState } from "react";
 import type { TvChannelSummary } from "@shared/tv";
+import { channelBrand, TYPE_STYLES } from "@/lib/channel-brand";
 import { cn } from "@/lib/utils";
-import ChannelWordmark from "./ChannelWordmark";
 
-/** Artwork drawn in dark ink, unreadable on our dark cards without a light backing. */
-const DARK_LOGOS = new Set(["mbc-max"]);
-
-/** The first logo that loads, or null once there is none and the name has to stand in. */
-export function useChannelLogo(channel: TvChannelSummary) {
-  const [failed, setFailed] = useState<string[]>([]);
-  const sources = [...(channel.logoSources ?? []), channel.brandIcon, channel.icon];
-  const src = sources.find((source): source is string => Boolean(source) && !failed.includes(source!)) ?? null;
-  return { src, onError: () => src && setFailed((list) => [...list, src]) };
-}
-
+/**
+ * A channel's name as a mark: its logo, or its name set in type. The box is
+ * sized in em, so the text size of `className` sets the size of either.
+ */
 export default function ChannelLogo({
   channel,
-  logo,
   className,
-  compact = false,
+  small = false,
 }: {
   channel: TvChannelSummary;
-  logo: ReturnType<typeof useChannelLogo>;
   className?: string;
-  /** For small boxes that already have the name beside them. */
-  compact?: boolean;
+  /** Where there is no room for a long Arabic name and its translation. */
+  small?: boolean;
 }) {
-  if (!logo.src) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const { logo, type = { main: channel.label } } = channelBrand(channel.id);
+  const shorten = small && type.style === "arabic";
+  const sources = logo ? [channel.brandIcon, ...(channel.logoSources ?? []), channel.icon] : [];
+  const src = sources.find((source): source is string => Boolean(source) && !failed.includes(source!));
+
+  if (src) {
+    // Only the logo we picked is known to survive being turned white.
+    const white = logo === "white" && src === channel.brandIcon;
     return (
-      <span className={cn("block", compact && "scale-75")}>
-        <ChannelWordmark channel={channel} />
-      </span>
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed((list) => [...list, src])}
+        className={cn("block max-h-[2.7em] max-w-[7.2em] object-contain", white && "brightness-0 invert", className)}
+      />
     );
   }
+
   return (
-    <img
-      src={logo.src}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={logo.onError}
-      className={cn(
-        "object-contain",
-        DARK_LOGOS.has(channel.id) && "rounded-lg bg-[#f3e6e0] px-2.5 py-1",
-        className,
-      )}
-    />
+    <span className={cn("flex max-w-full flex-col items-center whitespace-nowrap text-center text-white", className)}>
+      <span className={cn("max-w-full truncate leading-none", TYPE_STYLES[type.style ?? "bold"], shorten && "text-[1.25em]")}>{type.main}</span>
+      {type.sub && !shorten ? (
+        <span className="mt-[0.3em] text-[max(0.52em,10px)] font-semibold uppercase leading-none tracking-[0.14em] text-white/80">
+          {type.sub}
+        </span>
+      ) : null}
+    </span>
   );
 }

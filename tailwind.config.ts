@@ -15,6 +15,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        arabic: ["Cairo", "Tahoma", "sans-serif"],
         display: ["Playfair Display", "Georgia", "serif"],
       },
       colors: {

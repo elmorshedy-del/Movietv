@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import type { TvChannelSummary, TvProgramme } from "@shared/tv";
 import { formatClock, formatRange } from "@/lib/guide";
+import { brandBackground } from "@/lib/channel-brand";
 import { cn } from "@/lib/utils";
-import ChannelLogo, { useChannelLogo } from "./ChannelLogo";
+import ChannelLogo from "./ChannelLogo";
 
 const MINUTE = 60_000;
 const HALF_HOUR = 30 * MINUTE;
@@ -91,15 +92,15 @@ export default function Timeline({
 }
 
 function TimelineRow({ channel, children }: { channel: TvChannelSummary; children: React.ReactNode }) {
-  const logo = useChannelLogo(channel);
   return (
     <div data-tv-timeline-row className="flex h-[66px] border-b border-white/[0.05] last:border-b-0">
       <Link
         to={`/watch/${encodeURIComponent(channel.id)}`}
         aria-label={channel.label}
-        className="sticky left-0 z-20 flex w-[var(--logos)] shrink-0 items-center justify-center overflow-hidden border-r border-white/[0.07] bg-[#1a1113] px-3 outline-none hover:bg-[#241719] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#f47f8c] sm:px-5"
+        style={{ background: brandBackground(channel.id) }}
+        className="sticky left-0 z-20 flex w-[var(--logos)] shrink-0 items-center justify-center overflow-hidden px-2 outline-none transition-[filter] hover:brightness-125 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#f47f8c] sm:px-5"
       >
-        <ChannelLogo channel={channel} logo={logo} className="max-h-[32px] max-w-full" compact />
+        <ChannelLogo channel={channel} small className="text-[9.5px] sm:text-[12px]" />
       </Link>
       <div className="relative flex-1">{children}</div>
     </div>

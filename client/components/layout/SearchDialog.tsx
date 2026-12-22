@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Search, Tv } from "lucide-react";
+import { Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import ChannelLogo, { useChannelLogo } from "@/components/tv/ChannelLogo";
+import { brandBackground } from "@/lib/channel-brand";
+import ChannelLogo from "@/components/tv/ChannelLogo";
 import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
 import { TextField } from "@/components/watch/ui";
@@ -89,19 +90,17 @@ function SearchResult({
   title?: string;
   onOpen: (channelId: string) => void;
 }) {
-  const logo = useChannelLogo(channel);
   return (
     <button
       type="button"
       onClick={() => onOpen(channel.id)}
       className="flex w-full items-center gap-4 rounded-xl p-2 text-left transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:outline-none"
     >
-      <span className="flex h-12 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#241719] px-2">
-        {logo.src ? (
-          <ChannelLogo channel={channel} logo={logo} className="max-h-[28px] max-w-full" />
-        ) : (
-          <Tv className="h-5 w-5 text-white/35" aria-hidden="true" />
-        )}
+      <span
+        style={{ background: brandBackground(channel.id) }}
+        className="flex h-12 w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-lg px-1.5"
+      >
+        <ChannelLogo channel={channel} small className="text-[9.5px]" />
       </span>
       <span className="min-w-0">
         <span className="block truncate text-[15px] font-semibold text-white">{channel.label}</span>

@@ -30,10 +30,10 @@ export default function ChannelCard({
       {onNow ? (
         <span className="mt-0.5 block truncate text-[13px] leading-5 text-white/60">
           <span className="sm:hidden">
-            {onNow.timeLeft} · {channel.label}
+            <span className="font-medium text-white/90">{channel.label}</span> · {onNow.timeLeft}
           </span>
           <span className="hidden sm:inline">
-            {channel.label} · {formatRange(onNow.programme)}
+            <span className="font-medium text-white/90">{channel.label}</span> · {formatRange(onNow.programme)}
           </span>
         </span>
       ) : null}

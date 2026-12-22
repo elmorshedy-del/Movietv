@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { TvChannelSummary } from "@shared/tv";
 import { formatRange, type OnNow } from "@/lib/guide";
 import Artwork from "./Artwork";
+import ChannelLogo from "./ChannelLogo";
 import LiveBadge from "./LiveBadge";
 import ProgressBar from "./ProgressBar";
 
@@ -30,7 +31,9 @@ export default function Billboard({ channel, onNow }: Feature) {
       <span className="flex items-end gap-4 p-4 sm:p-5 lg:absolute lg:bottom-0 lg:right-[max(28px,calc((100vw-1167px)/2))] lg:w-[430px] lg:p-0 lg:pb-9">
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2.5 text-[14px] font-medium text-white/85">
-            <LiveBadge /> {channel.label}
+            <LiveBadge />
+            <span className="sr-only">{channel.label}</span>
+            <ChannelLogo channel={channel} className="text-[10px]" />
           </span>
           <span className="mt-2 line-clamp-2 text-[22px] font-semibold leading-7 text-white lg:text-[26px] lg:leading-8">
             {programme.title}

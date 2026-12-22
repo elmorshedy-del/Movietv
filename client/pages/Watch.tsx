@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Heart, RotateCw } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
+import ChannelLogo from "@/components/tv/ChannelLogo";
 import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
 import HomeRow from "@/components/tv/HomeRow";
@@ -121,18 +122,17 @@ function WatchChannel({ channelId }: { channelId: string }) {
         {channel ? (
           <div className="mt-6 flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
             <div className="min-w-0 flex-1 basis-[320px]">
-              <h1
-                className={
-                  onNow
-                    ? "text-[15px] font-semibold text-[#f0a0aa]"
-                    : "font-display text-[28px] leading-tight text-white sm:text-[34px]"
-                }
-              >
-                {name}
-              </h1>
+              {onNow ? (
+                <h1 className="flex">
+                  <span className="sr-only">{name}</span>
+                  <ChannelLogo channel={channel} className="items-start text-[13px]" />
+                </h1>
+              ) : (
+                <h1 className="font-display text-[28px] leading-tight text-white sm:text-[34px]">{name}</h1>
+              )}
               {onNow ? (
                 <>
-                  <p className="mt-1 font-display text-[28px] leading-tight text-white sm:text-[34px]">
+                  <p className="mt-3 font-display text-[28px] leading-tight text-white sm:text-[34px]">
                     {onNow.programme.title}
                   </p>
                   <p className="mt-2 text-[15px] text-white/70">
