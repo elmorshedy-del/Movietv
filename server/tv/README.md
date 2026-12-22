@@ -25,6 +25,12 @@ Add one object to `HOME_ROWS`:
 
 `client/components/tv/HomeRow.tsx` renders both generically; no homepage JSX rewrite is needed.
 
+## What's on now
+
+`guide.ts` reads published XMLTV schedules (a few MB a day, streamed and filtered so they are never held whole) and `GET /api/tv/now` returns the current and next programme per channel. It loads in the background, refreshes every six hours, and any failure only means no programme names.
+
+To give a channel a schedule, add it to `GUIDE_CHANNELS` after checking that the schedule describes the same country's broadcast. Leave a channel out rather than guess; it then shows its name only.
+
 ## Playback
 
 `GET /api/tv/channel/:channelId` resolves the current best same-channel variant and asks the existing KoraZero IPTV Lab backend for short-lived playback URLs. The browser prefers MPEG-TS when supported and falls back to HLS. If a feed fails, the watch page requests the next ranked **same-channel** variant. It never falls sideways into a different channel.
@@ -32,5 +38,7 @@ Add one object to `HOME_ROWS`:
 ## Environment
 
 `IPTV_UPSTREAM_ORIGIN` optionally overrides the upstream origin. It defaults to `https://korazero.com`.
+
+`TV_GUIDE_ORIGIN` optionally overrides where the schedule files are downloaded from.
 
 No IPTV credentials belong in this repository.

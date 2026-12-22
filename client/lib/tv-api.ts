@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import type {
   TvChannelsResponse,
+  TvGuideResponse,
   TvHomeResponse,
   TvPlaybackResponse,
   TvSectionResponse,
@@ -23,6 +25,10 @@ export function fetchHome(signal?: AbortSignal) {
   return getJson<TvHomeResponse>("/api/tv/home", signal);
 }
 
+export function fetchGuide(signal?: AbortSignal) {
+  return getJson<TvGuideResponse>("/api/tv/now", signal);
+}
+
 export function fetchSection(sectionId: string, signal?: AbortSignal) {
   return getJson<TvSectionResponse>(`/api/tv/section/${encodeURIComponent(sectionId)}`, signal);
 }
@@ -38,4 +44,23 @@ export function fetchPlayback(channelId: string, variant = 0, signal?: AbortSign
     `/api/tv/channel/${encodeURIComponent(channelId)}?${params}`,
     signal,
   );
+}
+
+export function useSection(sectionId: string) {
+  return useQuery({
+    queryKey: ["tv", "section", sectionId],
+    queryFn: ({ signal }) => fetchSection(sectionId, signal),
+    staleTime: 60_000,
+  });
+}
+
+export function useChannels(ids: string[]) {
+  return useQuery({
+    queryKey: ["tv", "channels", ids.join(",")],
+    queryFn: ({ signal }) => fetchChannels(ids, signal),
+    enabled: ids.length > 0,
+    staleTime: 60_000,
+    // Keeps the shelf in place while one heart is added or removed.
+    placeholderData: (previous) => previous,
+  });
 }

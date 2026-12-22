@@ -1,11 +1,12 @@
 import type {
   TvChannelSummary,
   TvChannelsResponse,
+  TvGuideResponse,
   TvHomeResponse,
   TvPlaybackResponse,
   TvSectionResponse,
 } from "@shared/tv";
-import { getChannelDefinition, HERO, HOME_ROWS, SECTIONS } from "./content";
+import { getChannelDefinition, HOME_ROWS, SECTIONS } from "./content";
 import {
   fetchPlayback,
   loadCatalog,
@@ -13,6 +14,7 @@ import {
   summarizeChannel,
   type CatalogChannel,
 } from "./catalog";
+import { getGuideEntry, isGuideReady, refreshGuide } from "./guide";
 
 function resolveSummary(id: string, catalog: CatalogChannel[]): TvChannelSummary | null {
   const definition = getChannelDefinition(id);
@@ -42,6 +44,7 @@ function resolveIds(ids: string[], catalog: CatalogChannel[]) {
 }
 
 export async function getHome(): Promise<TvHomeResponse> {
+  refreshGuide();
   const catalog = await loadCatalog();
   const missingChannels = new Set<string>();
 
@@ -52,7 +55,7 @@ export async function getHome(): Promise<TvHomeResponse> {
     return {
       id: row.id,
       title: row.title,
-      subtitle: row.subtitle,
+      to: row.to,
       kind: "channels" as const,
       items: resolved.channels,
     };
@@ -61,7 +64,6 @@ export async function getHome(): Promise<TvHomeResponse> {
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
-    hero: HERO,
     rows,
     missingChannels: [...missingChannels],
   };
@@ -77,7 +79,6 @@ export async function getSection(sectionId: string): Promise<TvSectionResponse |
     generatedAt: new Date().toISOString(),
     id: section.id,
     title: section.title,
-    description: section.description,
     channels: resolved.channels,
     missingChannels: resolved.missing,
   };
@@ -93,6 +94,17 @@ export async function getChannels(ids: string[]): Promise<TvChannelsResponse> {
     channels: resolved.channels,
     missingChannels: resolved.missing,
   };
+}
+
+export async function getGuide(): Promise<TvGuideResponse> {
+  refreshGuide();
+  const { channels } = resolveIds(SECTIONS.all.channelIds, await loadCatalog());
+  const guide: TvGuideResponse["channels"] = {};
+  for (const channel of channels) {
+    const entry = getGuideEntry(channel.id, channel.providerName);
+    if (entry) guide[channel.id] = entry;
+  }
+  return { ok: true, ready: isGuideReady(), channels: guide };
 }
 
 export async function getChannelPlayback(

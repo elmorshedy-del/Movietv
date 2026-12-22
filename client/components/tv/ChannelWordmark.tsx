@@ -24,7 +24,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "HBO",
       secondary: suffix || undefined,
       primaryClass: "text-[22px] font-black tracking-[-0.09em]",
-      secondaryClass: "text-[8px] font-semibold uppercase tracking-[0.13em]",
+      secondaryClass: "text-[11px] font-semibold uppercase tracking-[0.13em]",
     };
   }
   if (id.startsWith("showtime")) {
@@ -33,7 +33,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "SHOWTIME",
       secondary: suffix || undefined,
       primaryClass: "text-[13px] font-black tracking-[-0.055em]",
-      secondaryClass: "text-[8px] font-semibold uppercase tracking-[0.13em]",
+      secondaryClass: "text-[11px] font-semibold uppercase tracking-[0.13em]",
     };
   }
   if (id.startsWith("starz")) {
@@ -42,7 +42,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "STARZ",
       secondary: suffix || undefined,
       primaryClass: "text-[13px] font-semibold tracking-[0.2em]",
-      secondaryClass: "text-[8px] font-semibold uppercase tracking-[0.12em]",
+      secondaryClass: "text-[11px] font-semibold uppercase tracking-[0.12em]",
     };
   }
   if (id.startsWith("osn")) {
@@ -51,16 +51,16 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "OSN",
       secondary: suffix,
       primaryClass: "text-[18px] font-black tracking-[-0.04em]",
-      secondaryClass: "max-w-[112px] truncate text-[8px] font-semibold tracking-[0.01em]",
+      secondaryClass: "max-w-[140px] truncate text-[11px] font-semibold tracking-[0.01em]",
     };
   }
   if (id.startsWith("netflix")) {
     const suffix = label.replace(/^Netflix\s*/i, "").trim();
     return {
-      primary: "N",
-      secondary: suffix || "Netflix",
-      primaryClass: "text-[24px] font-black tracking-[-0.06em]",
-      secondaryClass: "text-[8px] font-bold uppercase tracking-[0.12em]",
+      primary: "NETFLIX",
+      secondary: suffix || undefined,
+      primaryClass: "text-[18px] font-black tracking-[-0.02em]",
+      secondaryClass: "text-[11px] font-bold uppercase tracking-[0.12em]",
       accent: "text-[#ef4e59]",
     };
   }
@@ -70,7 +70,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "beIN",
       secondary: suffix,
       primaryClass: "text-[17px] font-black tracking-[-0.06em]",
-      secondaryClass: "max-w-[112px] truncate text-[8px] font-semibold tracking-[0.01em]",
+      secondaryClass: "max-w-[140px] truncate text-[11px] font-semibold tracking-[0.01em]",
     };
   }
   if (id.startsWith("sky")) {
@@ -79,7 +79,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
       primary: "sky",
       secondary: suffix,
       primaryClass: "text-[19px] font-semibold italic tracking-[-0.07em]",
-      secondaryClass: "max-w-[112px] truncate text-[8px] font-semibold tracking-[0.01em]",
+      secondaryClass: "max-w-[140px] truncate text-[11px] font-semibold tracking-[0.01em]",
     };
   }
   if (id.startsWith("rotana")) {
@@ -87,8 +87,8 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
     return {
       primary: "ROTANA",
       secondary: suffix,
-      primaryClass: "text-[13px] font-bold tracking-[0.11em]",
-      secondaryClass: "text-[8px] font-semibold uppercase tracking-[0.11em]",
+      primaryClass: "text-[16px] font-bold tracking-[0.11em]",
+      secondaryClass: "text-[11px] font-semibold uppercase tracking-[0.11em]",
     };
   }
   if (id.startsWith("mbc")) {
@@ -104,7 +104,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
     return { primary: label.toUpperCase(), primaryClass: "text-[20px] font-black tracking-[-0.065em]" };
   }
   if (id.startsWith("art-")) {
-    return { primary: label.toUpperCase(), primaryClass: "text-[11px] font-bold tracking-[0.08em]" };
+    return { primary: label.toUpperCase(), primaryClass: "text-[15px] font-bold tracking-[0.06em]" };
   }
   if (id.startsWith("abc") || id.startsWith("nbc") || id.startsWith("cbs")) {
     return { primary: label.toUpperCase(), primaryClass: "text-[20px] font-black tracking-[-0.06em]" };
@@ -113,7 +113,7 @@ function styleFor(channel: TvChannelSummary): BrandStyle {
     return { primary: label.toUpperCase(), primaryClass: "text-[18px] font-black tracking-[-0.04em]" };
   }
 
-  return { primary: label, primaryClass: "max-w-[124px] truncate text-[12px] font-semibold tracking-[-0.025em]" };
+  return { primary: label, primaryClass: "max-w-[156px] truncate text-[15px] font-semibold tracking-[-0.025em]" };
 }
 
 export default function ChannelWordmark({ channel }: { channel: TvChannelSummary }) {
@@ -121,8 +121,7 @@ export default function ChannelWordmark({ channel }: { channel: TvChannelSummary
 
   return (
     <div
-      className="flex min-h-10 min-w-0 max-w-[132px] flex-col items-center justify-center text-center leading-none"
-      aria-label={`${channel.label} logo`}
+      className="flex min-h-10 min-w-0 max-w-[160px] flex-col items-center justify-center text-center leading-none"
     >
       <span
         className={cn(
@@ -134,7 +133,7 @@ export default function ChannelWordmark({ channel }: { channel: TvChannelSummary
         {brand.primary}
       </span>
       {brand.secondary ? (
-        <span className={cn("mt-1 block max-w-full whitespace-nowrap text-white/58", brand.secondaryClass)}>
+        <span className={cn("mt-1 block max-w-full whitespace-nowrap text-white/65", brand.secondaryClass)}>
           {brand.secondary}
         </span>
       ) : null}

@@ -1,31 +1,18 @@
-import { Link, useLocation } from "react-router-dom";
-import { useEffect } from "react";
-import Layout from "@/components/layout/Layout";
-import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname,
-    );
-  }, [location.pathname]);
-
+export default function NotFound() {
   return (
-    <Layout>
-      <div className="container flex min-h-[60vh] flex-col items-center justify-center gap-4 py-24 text-center">
-        <h1 className="font-display text-6xl font-bold text-primary">404</h1>
-        <p className="text-lg text-muted-foreground">
-          Oops! This page doesn't exist.
-        </p>
-        <Button asChild className="mt-2">
-          <Link to="/">Return to Home</Link>
-        </Button>
+    <div className="grid min-h-[60vh] place-items-center px-5 text-center">
+      <div>
+        <h1 className="font-display text-[32px] text-white">There's nothing here</h1>
+        <p className="mt-2 text-[15px] text-white/65">The link may be old or mistyped.</p>
+        <Link
+          to="/"
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-[#e8707f] px-5 text-sm font-semibold text-[#1c0a0d] transition-colors hover:bg-[#f28793]"
+        >
+          Go home
+        </Link>
       </div>
-    </Layout>
+    </div>
   );
-};
-
-export default NotFound;
+}

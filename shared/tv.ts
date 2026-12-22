@@ -10,6 +10,8 @@ export interface TvChannelSummary {
   icon?: string | null;
   brandIcon?: string | null;
   logoSources?: string[];
+  /** Sections the channel belongs to, most characteristic first. */
+  sections: string[];
   available: boolean;
   quality: TvChannelQuality;
   codec: TvChannelCodec;
@@ -26,23 +28,16 @@ export type TvCategoryIcon =
 export interface TvCategoryCard {
   id: string;
   title: string;
-  description: string;
   to: string;
   icon: TvCategoryIcon;
   image?: string;
 }
 
-export interface TvHeroContent {
-  greeting: string;
-  headline: string;
-  copy: string;
-  sideLinks: Array<{ label: string; to: string }>;
-}
-
 export interface TvChannelRow {
   id: string;
   title: string;
-  subtitle?: string;
+  /** Where the row's title leads, when there is more to see. */
+  to?: string;
   kind: "channels";
   items: TvChannelSummary[];
 }
@@ -50,7 +45,6 @@ export interface TvChannelRow {
 export interface TvCategoryRow {
   id: string;
   title: string;
-  subtitle?: string;
   kind: "categories";
   items: TvCategoryCard[];
 }
@@ -60,7 +54,6 @@ export type TvHomeRow = TvChannelRow | TvCategoryRow;
 export interface TvHomeResponse {
   ok: true;
   generatedAt: string;
-  hero: TvHeroContent;
   rows: TvHomeRow[];
   missingChannels: string[];
 }
@@ -70,7 +63,6 @@ export interface TvSectionResponse {
   generatedAt: string;
   id: string;
   title: string;
-  description: string;
   channels: TvChannelSummary[];
   missingChannels: string[];
 }
@@ -79,6 +71,26 @@ export interface TvChannelsResponse {
   ok: true;
   channels: TvChannelSummary[];
   missingChannels: string[];
+}
+
+export interface TvProgramme {
+  title: string;
+  /** Epoch milliseconds. */
+  startsAt: number;
+  endsAt: number;
+}
+
+export interface TvGuideEntry {
+  now: TvProgramme;
+  next?: TvProgramme;
+}
+
+export interface TvGuideResponse {
+  ok: true;
+  /** False while the server is still fetching today's schedules. */
+  ready: boolean;
+  /** By channel id. Channels without a known schedule are left out. */
+  channels: Record<string, TvGuideEntry>;
 }
 
 export interface TvPlaybackResponse {

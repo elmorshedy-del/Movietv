@@ -1,28 +1,36 @@
 import { useCallback, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Heart, Radio, RefreshCw, Sparkles } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Heart, RotateCw } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import ChannelsDown from "@/components/tv/ChannelsDown";
+import { useGuide } from "@/components/tv/GuideProvider";
+import HomeRow from "@/components/tv/HomeRow";
 import LivePlayer from "@/components/tv/LivePlayer";
-import ChannelWordmark from "@/components/tv/ChannelWordmark";
-import { fetchPlayback } from "@/lib/tv-api";
-import {
-  isFavoriteChannel,
-  recordRecentChannel,
-  toggleFavoriteChannel,
-} from "@/lib/tv-preferences";
+import ProgressBar from "@/components/tv/ProgressBar";
+import { RoseButton } from "@/components/watch/ui";
+import { formatClock } from "@/lib/guide";
+import { fetchPlayback, useSection } from "@/lib/tv-api";
+import { isFavoriteChannel, recordRecentChannel, toggleFavoriteChannel } from "@/lib/tv-preferences";
 
 export default function Watch() {
   const { channelId = "" } = useParams();
+  // Changing channel starts afresh rather than carrying over the last one's state.
+  return <WatchChannel key={channelId} channelId={channelId} />;
+}
+
+function WatchChannel({ channelId }: { channelId: string }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const onNow = useGuide().onNow(channelId);
   const [variant, setVariant] = useState(0);
   const [favorite, setFavorite] = useState(() => isFavoriteChannel(channelId));
   const [playbackExhausted, setPlaybackExhausted] = useState(false);
 
   useEffect(() => {
-    setVariant(0);
-    setPlaybackExhausted(false);
-    setFavorite(isFavoriteChannel(channelId));
-  }, [channelId]);
+    window.scrollTo(0, 0);
+  }, []);
 
+  const all = useSection("all");
   const playback = useQuery({
     queryKey: ["tv", "playback", channelId, variant],
     queryFn: ({ signal }) => fetchPlayback(channelId, variant, signal),
@@ -38,97 +46,103 @@ export default function Watch() {
     const data = playback.data;
     if (!data) return;
     const next = data.variantIndex + 1;
-    if (next < data.variantCount) {
-      setVariant(next);
-      return;
-    }
-    setPlaybackExhausted(true);
+    if (next < data.variantCount) setVariant(next);
+    else setPlaybackExhausted(true);
   }, [playback.data]);
 
-  const toggleFavorite = () => {
-    setFavorite(toggleFavoriteChannel(channelId));
+  const startOver = () => {
+    setPlaybackExhausted(false);
+    setVariant(0);
+    // Links to a live channel expire, so ask for new ones.
+    void queryClient.resetQueries({ queryKey: ["tv", "playback", channelId] });
   };
 
-  return (
-    <main className="min-h-[78vh] bg-[radial-gradient(circle_at_50%_0%,rgba(111,49,64,.16),transparent_34%),#090909] pb-16">
-      <div className="mx-auto w-full max-w-[1120px] px-5 pt-6 sm:px-7 sm:pt-8">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-sm font-medium text-white/55 transition hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back home
-          </Link>
-          <button
-            type="button"
-            onClick={toggleFavorite}
-            className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-              favorite
-                ? "border-[#ef8795]/35 bg-[#ef8795]/12 text-[#f3a2ad]"
-                : "border-white/10 bg-white/[0.035] text-white/65 hover:bg-white/[0.07]"
-            }`}
-          >
-            <Heart className={`h-4 w-4 ${favorite ? "fill-current" : ""}`} />
-            {favorite ? "Saved" : "Add to favorites"}
-          </button>
-        </div>
+  const goBack = () => {
+    // React Router numbers its entries; 0 means she opened this page directly.
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate("/");
+  };
 
-        {playback.isLoading ? (
-          <div className="aspect-video w-full animate-pulse rounded-[18px] border border-white/[0.06] bg-black" />
-        ) : playback.isError ? (
-          <div className="grid aspect-video w-full place-items-center rounded-[18px] border border-[#ef8795]/15 bg-[#160f10] p-8 text-center">
+  const channels = all.data?.channels ?? [];
+  const channel = playback.data?.channel ?? channels.find(({ id }) => id === channelId);
+  const name = channel?.label ?? "This channel";
+  const kind = channel?.sections[channel.sections.length - 1];
+  const others = channels.filter((other) => other.id !== channelId && (!kind || other.sections.includes(kind)));
+  const failed = playback.isError || playbackExhausted;
+
+  return (
+    <div className="pb-14">
+      <div className="mx-auto w-full max-w-[1120px] px-5 pt-5 sm:px-7">
+        <button
+          type="button"
+          onClick={goBack}
+          className="-ml-2 mb-3 flex h-10 items-center gap-2 rounded-full px-2 text-[15px] font-medium text-white/70 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-5 w-5" /> Back
+        </button>
+
+        {failed && all.isError ? (
+          <ChannelsDown
+            onRetry={() => {
+              void all.refetch();
+              startOver();
+            }}
+          />
+        ) : failed ? (
+          <div
+            role="status"
+            className="grid min-h-[260px] w-full place-items-center rounded-2xl border border-white/[0.07] bg-[#1a1113] p-8 text-center sm:min-h-[380px]"
+          >
             <div>
-              <Radio className="mx-auto h-7 w-7 text-[#ef8795]" />
-              <p className="mt-4 font-medium text-white">This channel is taking a break.</p>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-white/48">
-                The live feed could not be started right now.
+              <p className="text-xl font-semibold text-white">{name} isn't working right now.</p>
+              <p className="mt-2 text-[15px] leading-6 text-white/65">
+                {others.length ? "Try it again, or pick another channel below." : "Try it again in a few minutes."}
               </p>
-              <button
-                type="button"
-                onClick={() => void playback.refetch()}
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#ef8795] px-4 py-2 text-sm font-semibold text-[#211214]"
-              >
-                <RefreshCw className="h-4 w-4" /> Try again
-              </button>
+              <RoseButton className="mt-5" onClick={startOver}>
+                <RotateCw className="h-4 w-4" /> Try again
+              </RoseButton>
             </div>
           </div>
         ) : playback.data ? (
           <LivePlayer source={playback.data} onFatal={tryNextVariant} />
-        ) : null}
+        ) : (
+          <div className="aspect-video w-full animate-pulse rounded-2xl bg-white/[0.04]" />
+        )}
 
-        <div className="mt-6 rounded-[16px] border border-white/[0.055] bg-white/[0.018] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-          <div className="flex min-w-0 items-center gap-4">
-            {playback.data ? (
-              <div className="hidden h-12 min-w-[112px] items-center justify-center rounded-[11px] border border-white/[0.07] bg-[#1b1315] px-4 sm:flex">
-                <ChannelWordmark channel={playback.data.channel} />
-              </div>
-            ) : null}
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e78b98]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#ef7989]" />
-                Live now
-              </div>
-              <h1 className="mt-1 font-display text-3xl text-white sm:text-4xl">
-                {playback.data?.channel.label || "Live TV"}
-              </h1>
+        {channel ? (
+          <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0 flex-1 basis-[260px]">
+              <h1 className="font-display text-[28px] leading-tight text-white sm:text-[34px]">{name}</h1>
+              {onNow ? (
+                <div className="mt-2 max-w-md">
+                  <p className="flex items-baseline justify-between gap-4 text-[16px] text-white/90">
+                    <span className="min-w-0">{onNow.programme.title}</span>
+                    <span className="shrink-0 text-[13px] text-white/55">{onNow.timeLeft}</span>
+                  </p>
+                  <ProgressBar value={onNow.progress} className="mt-2" />
+                  {onNow.next ? (
+                    <p className="mt-2 text-[14px] text-white/60">
+                      {formatClock(onNow.next.startsAt)} {onNow.next.title}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
-          </div>
-
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-white/38 sm:mt-0">
-            <Sparkles className="h-3.5 w-3.5 text-[#e895a1]" />
-            {playback.data?.channel.quality !== "unknown"
-              ? `${playback.data?.channel.quality.toUpperCase()} quality`
-              : "Best available quality"}
-          </p>
-        </div>
-
-        {playbackExhausted ? (
-          <div className="mt-5 rounded-[12px] border border-[#ef8795]/15 bg-[#1a1113] p-4 text-sm text-white/55">
-            This channel is having trouble right now. Try again in a little while.
+            <RoseButton
+              quiet
+              aria-pressed={favorite}
+              onClick={() => setFavorite(toggleFavoriteChannel(channelId))}
+            >
+              <Heart className={favorite ? "h-4 w-4 fill-[#ef7f8d] text-[#ef7f8d]" : "h-4 w-4"} />
+              {favorite ? "In your favorites" : "Add to favorites"}
+            </RoseButton>
           </div>
         ) : null}
       </div>
-    </main>
+
+      <div className="mx-auto w-full max-w-[1120px]">
+        <HomeRow row={{ id: "others", title: "Other channels", kind: "channels", items: others }} />
+      </div>
+    </div>
   );
 }

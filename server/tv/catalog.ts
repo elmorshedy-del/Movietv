@@ -1,5 +1,5 @@
 import type { TvChannelCodec, TvChannelQuality, TvChannelSummary } from "@shared/tv";
-import type { ChannelDefinition } from "./content";
+import { getChannelSections, type ChannelDefinition } from "./content";
 
 export interface CatalogChannel {
   streamId: string;
@@ -204,6 +204,7 @@ export function summarizeChannel(
     logoSources: Array.from(
       new Set([...(definition.logoSources || []), candidate?.icon].filter((value): value is string => Boolean(value))),
     ),
+    sections: getChannelSections(definition.id),
     available: Boolean(candidate),
     quality: candidate?.quality ?? "unknown",
     codec: candidate?.codec ?? "unknown",

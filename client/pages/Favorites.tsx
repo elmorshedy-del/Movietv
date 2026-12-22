@@ -1,63 +1,36 @@
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
-import ChannelCard from "@/components/tv/ChannelCard";
-import { fetchChannels } from "@/lib/tv-api";
-import {
-  getFavoriteChannelIds,
-  TV_PREFERENCES_EVENT,
-} from "@/lib/tv-preferences";
+import ChannelGrid, { ChannelGridLoading } from "@/components/tv/ChannelGrid";
+import ChannelsDown from "@/components/tv/ChannelsDown";
+import PageHeading from "@/components/tv/PageHeading";
+import { useChannels } from "@/lib/tv-api";
+import { getFavoriteChannelIds, useChannelIds } from "@/lib/tv-preferences";
 
 export default function Favorites() {
-  const [ids, setIds] = useState(() => getFavoriteChannelIds());
-
-  useEffect(() => {
-    const refresh = () => setIds(getFavoriteChannelIds());
-    window.addEventListener(TV_PREFERENCES_EVENT, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(TV_PREFERENCES_EVENT, refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
-
-  const favorites = useQuery({
-    queryKey: ["tv", "favorites", ids.join(",")],
-    queryFn: ({ signal }) => fetchChannels(ids, signal),
-    enabled: ids.length > 0,
-    staleTime: 30_000,
-  });
+  const ids = useChannelIds(getFavoriteChannelIds);
+  const favorites = useChannels(ids);
 
   return (
-    <main className="min-h-[72vh] bg-[#090909]">
-      <div className="mx-auto w-full max-w-[1223px] px-7 py-12">
-        <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#ef8695]/12 text-[#ef8695]">
-            <Heart className="h-5 w-5" />
-          </span>
+    <div className="mx-auto w-full max-w-[1223px] px-5 pb-16 sm:px-7">
+      <PageHeading>Your favorites</PageHeading>
+      {!ids.length ? (
+        <div className="flex max-w-lg items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#1a1113] p-6">
+          <Heart className="mt-0.5 h-6 w-6 shrink-0 text-[#ef7f8d]" />
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#df8793]">Just yours</p>
-            <h1 className="mt-1 font-display text-4xl text-white">My Favorites</h1>
+            <p className="text-lg font-semibold text-white">Nothing here yet</p>
+            <p className="mt-1 text-[15px] leading-6 text-white/65">
+              Open a channel you like and tap the heart. It stays here, on this device.
+            </p>
           </div>
         </div>
-
-        {!ids.length ? (
-          <div className="mt-10 max-w-lg rounded-[14px] border border-white/[0.06] bg-white/[0.025] p-6">
-            <p className="font-medium text-white">Nothing saved yet.</p>
-            <p className="mt-2 text-sm leading-6 text-white/48">Open any channel and tap the heart. It will stay here on this device.</p>
-          </div>
-        ) : favorites.isError ? (
-          <p className="mt-10 text-sm text-white/55">Could not load favorites right now.</p>
-        ) : (
-          <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {(favorites.data?.channels || []).map((channel) => (
-              <div key={channel.id} className="[&>a]:w-full">
-                <ChannelCard channel={channel} />
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
+      ) : favorites.isPending ? (
+        <ChannelGridLoading />
+      ) : favorites.isError ? (
+        <ChannelsDown onRetry={() => void favorites.refetch()} />
+      ) : favorites.data.channels.length ? (
+        <ChannelGrid channels={favorites.data.channels} />
+      ) : (
+        <p className="text-[15px] text-white/65">None of your favorites are on right now.</p>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { TvCategoryCard, TvHeroContent } from "@shared/tv";
+import type { TvCategoryCard } from "@shared/tv";
 import { getChannelLogoSources } from "./logos";
 
 /**
@@ -23,7 +23,7 @@ export interface ChannelDefinition {
 export interface ChannelRowDefinition {
   id: string;
   title: string;
-  subtitle?: string;
+  to?: string;
   kind: "channels";
   channelIds: string[];
 }
@@ -31,7 +31,6 @@ export interface ChannelRowDefinition {
 export interface CategoryRowDefinition {
   id: string;
   title: string;
-  subtitle?: string;
   kind: "categories";
   items: TvCategoryCard[];
 }
@@ -41,7 +40,6 @@ export type HomeRowDefinition = ChannelRowDefinition | CategoryRowDefinition;
 export interface SectionDefinition {
   id: string;
   title: string;
-  description: string;
   channelIds: string[];
 }
 
@@ -148,102 +146,79 @@ export const CHANNELS: Record<string, ChannelDefinition> = {
   tunis1: channel("tunisia-national-1", "El Watania 1", ["Tunisia National 1 [TN]", "Tunisia National 1", "El Watania 1", "Watania 1"]),
 };
 
-export const HERO: TvHeroContent = {
-  greeting: "Good evening,",
-  headline: "Beautiful",
-  copy: "Movies, American TV, fashion, food, documentaries, Egypt and Tunisia — all in one place I made for you.",
-  sideLinks: [
-    { label: "Premium", to: "/browse/premium" },
-    { label: "Movies", to: "/browse/movies" },
-    { label: "US TV", to: "/browse/us-tv" },
-    { label: "Talk & Daytime", to: "/browse/us-tv" },
-    { label: "Style & Reality", to: "/browse/style-reality" },
-    { label: "Cooking & Home", to: "/browse/food-home" },
-    { label: "Documentaries", to: "/browse/discover" },
-    { label: "Egypt + Tunisia", to: "/browse/arabic" },
-  ],
-};
-
 const MOODS: TvCategoryCard[] = [
-  { id: "talk", title: "American Talk & Daytime", description: "Talk shows, daytime TV and familiar American entertainment.", to: "/browse/us-tv", icon: "talk" },
-  { id: "fashion", title: "Style, Fashion & Reality", description: "Fashion, makeovers, reality and lifestyle channels.", to: "/browse/style-reality", icon: "fashion" },
-  { id: "food", title: "Cooking & Home", description: "Recipes, food shows, interiors and home inspiration.", to: "/browse/food-home", icon: "food" },
-  { id: "discover", title: "Documentaries & True Stories", description: "Nature, science, history, travel and true crime.", to: "/browse/discover", icon: "discover" },
-  { id: "movie-night", title: "Movie Night", description: "HBO, OSN, Rotana, ART and more when you want a film.", to: "/browse/movies", icon: "movie" },
-  { id: "arabic", title: "Egypt & Tunisia Live", description: "Egyptian and Tunisian entertainment, drama and everyday TV.", to: "/browse/arabic", icon: "arabic" },
+  { id: "movie-night", title: "Movie night", to: "/browse/movies", icon: "movie" },
+  { id: "arabic", title: "Egypt & Tunisia", to: "/browse/arabic", icon: "arabic" },
+  { id: "talk", title: "American shows", to: "/browse/us-tv", icon: "talk" },
+  { id: "fashion", title: "Style & reality", to: "/browse/style-reality", icon: "fashion" },
+  { id: "food", title: "Cooking & home", to: "/browse/food-home", icon: "food" },
+  { id: "discover", title: "True stories", to: "/browse/discover", icon: "discover" },
 ];
 
 export const HOME_ROWS: HomeRowDefinition[] = [
   {
-    id: "premium",
-    title: "Movies & Premium TV",
-    subtitle: "The movie and entertainment channels worth opening first.",
+    id: "movies",
+    title: "Movies",
+    to: "/browse/movies",
     kind: "channels",
     channelIds: ["hbo", "showtime", "starz-cinema", "osn-movies-premiere", "netflix-arabic-1", "bein-movies-premiere", "sky-cinema-premiere"],
   },
   {
+    id: "arabic",
+    title: "Egypt, Tunisia & Arabic",
+    to: "/browse/arabic",
+    kind: "channels",
+    channelIds: ["rotana-cinema-eg", "mbc-masr", "mbc-4", "dmc", "el-hiwar", "attessia", "cbc-sofra"],
+  },
+  {
     id: "moods",
-    title: "What Do You Feel Like Watching?",
-    subtitle: "Browse by the kind of thing you actually want to watch.",
+    title: "What are you in the mood for?",
     kind: "categories",
     items: MOODS,
   },
   {
-    id: "arabic-favorites",
-    title: "Egypt, Tunisia & Arabic TV",
-    subtitle: "Entertainment, movies, drama and everyday channels from the region.",
+    id: "shows",
+    title: "American shows",
+    to: "/browse/us-tv",
     kind: "channels",
-    channelIds: ["rotana-cinema-eg", "mbc-masr", "mbc-4", "dmc", "el-hiwar", "attessia", "cbc-sofra"],
+    channelIds: ["abc-us", "nbc-us", "e-entertainment", "fx-us", "freeform-us", "usa-network", "amc-us"],
   },
 ];
 
 const SECTION_LIST: SectionDefinition[] = [
   {
-    id: "premium",
-    title: "Premium",
-    description: "Premium movie and entertainment channels, curated down to the ones worth opening.",
-    channelIds: ["hbo", "hbo-signature", "showtime", "showtime-women", "starz-cinema", "starz-comedy", "osn-movies-premiere", "osn-yahala-aflam", "bein-movies-premiere", "sky-cinema-premiere", "netflix-arabic-1", "netflix-cinema"],
-  },
-  {
     id: "movies",
     title: "Movies",
-    description: "Premium, American and Arabic movie channels in one place.",
-    channelIds: ["hbo", "showtime", "starz-cinema", "osn-movies-premiere", "osn-yahala-aflam", "bein-movies-premiere", "sky-cinema-premiere", "netflix-cinema", "rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max"],
+    channelIds: ["hbo", "hbo-signature", "showtime", "showtime-women", "starz-cinema", "starz-comedy", "osn-movies-premiere", "osn-yahala-aflam", "bein-movies-premiere", "sky-cinema-premiere", "netflix-arabic-1", "netflix-cinema", "rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max"],
   },
   {
     id: "us-tv",
-    title: "American TV & Daytime",
-    description: "Talk, daytime, entertainment and familiar American networks.",
+    title: "Shows",
     channelIds: ["abc-us", "nbc-us", "e-entertainment", "amc-us", "fx-us", "fxx-us", "usa-network", "freeform-us", "oxygen-us"],
   },
   {
     id: "style-reality",
-    title: "Style, Fashion & Reality",
-    description: "Fashion, reality, makeovers and lifestyle viewing without the cooking channels mixed in.",
+    title: "Style & reality",
     channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us"],
   },
   {
     id: "food-home",
-    title: "Cooking & Home",
-    description: "Food, recipes, interiors and home inspiration in one focused section.",
+    title: "Cooking & home",
     channelIds: ["hgtv", "food-network", "fatafeat", "cbc-sofra"],
   },
   {
     id: "lifestyle",
     title: "Lifestyle",
-    description: "The full lifestyle shelf: style, reality, food and home.",
     channelIds: ["osn-woman", "tlc", "e-entertainment", "fashion-tv", "oxygen-us", "hgtv", "food-network", "fatafeat", "cbc-sofra"],
   },
   {
     id: "discover",
-    title: "Documentaries & True Stories",
-    description: "Nature, science, travel, history and true crime.",
+    title: "Documentaries",
     channelIds: ["bbc-earth", "discovery", "discovery-science", "discovery-id", "nat-geo-wild", "nat-geo", "animal-planet", "history", "travel-channel"],
   },
   {
     id: "arabic",
-    title: "Egypt, Tunisia & Arabic TV",
-    description: "Egyptian, Tunisian and Arabic entertainment, drama and movie channels — the personal part of the service.",
+    title: "Egypt, Tunisia & Arabic",
     channelIds: ["rotana-cinema-eg", "rotana-classic", "art-aflam-1", "art-aflam-2", "art-cinema", "nile-cinema", "mbc-2", "mbc-max", "mbc-masr", "mbc-masr-2", "mbc-4", "dmc", "dmc-drama", "on-e", "on-drama", "el-hiwar", "attessia", "nessma", "hannibal", "tunisia-national-1", "cbc-sofra"],
   },
 ];
@@ -255,12 +230,15 @@ export const SECTIONS: Record<string, SectionDefinition> = Object.fromEntries(
     ...SECTION_LIST,
     {
       id: "all",
-      title: "All Curated Channels",
-      description: "Everything included in her version of the service — without the IPTV catalog clutter.",
+      title: "All channels",
       channelIds: allIds,
     },
   ].map((section) => [section.id, section]),
 );
+
+export function getChannelSections(id: string): string[] {
+  return SECTION_LIST.filter((section) => section.channelIds.includes(id)).map((section) => section.id);
+}
 
 export function getChannelDefinition(id: string): ChannelDefinition | undefined {
   return Object.values(CHANNELS).find((entry) => entry.id === id);
