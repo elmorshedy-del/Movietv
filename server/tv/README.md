@@ -27,7 +27,7 @@ Add one object to `HOME_ROWS`:
 
 ## What's on now
 
-`guide.ts` reads published XMLTV schedules (a few MB a day, streamed and filtered so they are never held whole) and `GET /api/tv/now` returns the current and next programme per channel. It loads in the background, refreshes every six hours, and any failure only means no programme names.
+`guide.ts` reads published XMLTV schedules (a few MB a day, streamed and filtered so they are never held whole) and `GET /api/tv/now` returns the current and next programme per channel, with artwork, episode and description where the schedule has them. `GET /api/tv/timeline` returns the next six hours for the guide view. It loads in the background, refreshes every six hours, and any failure only means no programme names.
 
 To give a channel a schedule, add it to `GUIDE_CHANNELS` after checking that the schedule describes the same country's broadcast. Leave a channel out rather than guess; it then shows its name only.
 

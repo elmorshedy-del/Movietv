@@ -30,6 +30,11 @@ export function formatTimeLeft(milliseconds: number): string {
   return rest ? `${hours} h ${rest} min left` : `${hours} h left`;
 }
 
+/** "8:00 – 9:30 PM", in the way the viewer's own device writes times. */
+export function formatRange({ startsAt, endsAt }: TvProgramme): string {
+  return new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).formatRange(startsAt, endsAt);
+}
+
 export function formatClock(time: number): string {
   return new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }

@@ -27,7 +27,7 @@ export default function CategoryCard({ item }: { item: TvCategoryCard }) {
     <Link
       to={item.to}
       data-tv-category-card
-      className="group relative flex h-[152px] w-[204px] shrink-0 items-end overflow-hidden rounded-2xl border border-white/[0.07] bg-[#2a1b1e] p-3.5 outline-none transition-colors duration-200 hover:border-[#ef7f8d]/45 focus-visible:ring-2 focus-visible:ring-[#f47f8c]"
+      className="group relative flex aspect-video w-[232px] shrink-0 items-end overflow-hidden rounded-xl sm:w-[272px] border border-white/[0.07] bg-[#2a1b1e] p-3.5 outline-none transition-colors duration-200 hover:border-[#ef7f8d]/45 focus-visible:ring-2 focus-visible:ring-[#f47f8c]"
     >
       {/* Seen only while the photo loads, or if it can't. */}
       <Icon className="absolute left-1/2 top-9 h-10 w-10 -translate-x-1/2 text-white/20" strokeWidth={1.3} aria-hidden="true" />
@@ -41,7 +41,7 @@ export default function CategoryCard({ item }: { item: TvCategoryCard }) {
         }}
       />
       <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,rgba(12,8,9,.9)_100%)]" />
-      <span className="relative text-[16px] font-semibold leading-5 text-white">{item.title}</span>
+      <span className="relative text-[18px] font-semibold leading-6 text-white">{item.title}</span>
     </Link>
   );
 }

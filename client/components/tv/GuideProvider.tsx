@@ -43,6 +43,7 @@ export function useGuide() {
   const { channels, isLoading, at } = useContext(GuideContext);
   return {
     isLoading,
+    at,
     onNow: (channelId: string): OnNow | null => onNowAt(channels[channelId], at),
   };
 }

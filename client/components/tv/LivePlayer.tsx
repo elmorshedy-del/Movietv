@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { TvPlaybackResponse } from "@shared/tv";
+import LiveBadge from "./LiveBadge";
 
 const HLS_SRC = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
 const MPEGTS_SRC = "https://cdn.jsdelivr.net/npm/mpegts.js@1.8.1/dist/mpegts.min.js";
@@ -42,9 +43,12 @@ function loadPlayerLibraries() {
 
 export default function LivePlayer({
   source,
+  poster,
   onFatal,
 }: {
   source: TvPlaybackResponse;
+  /** Shown while the channel connects. */
+  poster?: string;
   onFatal: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -213,13 +217,20 @@ export default function LivePlayer({
     <div className="relative aspect-video w-full overflow-hidden rounded-[16px] border border-white/[0.08] bg-black shadow-[0_30px_80px_rgba(0,0,0,.45)]">
       <video
         ref={videoRef}
+        poster={poster}
         controls
         playsInline
         autoPlay
         className="h-full w-full bg-black object-contain"
       />
-      <div className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/10 bg-black/55 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75 backdrop-blur-md">
-        {status}
+      <div className="pointer-events-none absolute left-4 top-4">
+        {status === "Live" ? (
+          <LiveBadge />
+        ) : (
+          <span className="rounded-lg bg-black/65 px-3 py-1.5 text-[13px] font-medium text-white/90 backdrop-blur-md">
+            {status}
+          </span>
+        )}
       </div>
     </div>
   );

@@ -8,8 +8,9 @@ import HomeRow from "@/components/tv/HomeRow";
 import LivePlayer from "@/components/tv/LivePlayer";
 import ProgressBar from "@/components/tv/ProgressBar";
 import { RoseButton } from "@/components/watch/ui";
-import { formatClock } from "@/lib/guide";
-import { fetchPlayback, useSection } from "@/lib/tv-api";
+import { artworkUrl } from "@/lib/artwork";
+import { formatClock, formatRange } from "@/lib/guide";
+import { fetchPlayback, useSection, useTimeline } from "@/lib/tv-api";
 import { isFavoriteChannel, recordRecentChannel, toggleFavoriteChannel } from "@/lib/tv-preferences";
 
 export default function Watch() {
@@ -21,7 +22,11 @@ export default function Watch() {
 function WatchChannel({ channelId }: { channelId: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const onNow = useGuide().onNow(channelId);
+  const guide = useGuide();
+  const onNow = guide.onNow(channelId);
+  const comingUp = (useTimeline().data?.channels[channelId] ?? [])
+    .filter((programme) => programme.startsAt > guide.at)
+    .slice(0, 4);
   const [variant, setVariant] = useState(0);
   const [favorite, setFavorite] = useState(() => isFavoriteChannel(channelId));
   const [playbackExhausted, setPlaybackExhausted] = useState(false);
@@ -104,38 +109,73 @@ function WatchChannel({ channelId }: { channelId: string }) {
             </div>
           </div>
         ) : playback.data ? (
-          <LivePlayer source={playback.data} onFatal={tryNextVariant} />
+          <LivePlayer
+            source={playback.data}
+            poster={onNow?.programme.image && artworkUrl(onNow.programme.image, 1280)}
+            onFatal={tryNextVariant}
+          />
         ) : (
           <div className="aspect-video w-full animate-pulse rounded-2xl bg-white/[0.04]" />
         )}
 
         {channel ? (
-          <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-            <div className="min-w-0 flex-1 basis-[260px]">
-              <h1 className="font-display text-[28px] leading-tight text-white sm:text-[34px]">{name}</h1>
+          <div className="mt-6 flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+            <div className="min-w-0 flex-1 basis-[320px]">
+              <h1
+                className={
+                  onNow
+                    ? "text-[15px] font-semibold text-[#f0a0aa]"
+                    : "font-display text-[28px] leading-tight text-white sm:text-[34px]"
+                }
+              >
+                {name}
+              </h1>
               {onNow ? (
-                <div className="mt-2 max-w-md">
-                  <p className="flex items-baseline justify-between gap-4 text-[16px] text-white/90">
-                    <span className="min-w-0">{onNow.programme.title}</span>
-                    <span className="shrink-0 text-[13px] text-white/55">{onNow.timeLeft}</span>
+                <>
+                  <p className="mt-1 font-display text-[28px] leading-tight text-white sm:text-[34px]">
+                    {onNow.programme.title}
                   </p>
-                  <ProgressBar value={onNow.progress} className="mt-2" />
-                  {onNow.next ? (
-                    <p className="mt-2 text-[14px] text-white/60">
-                      {formatClock(onNow.next.startsAt)} {onNow.next.title}
-                    </p>
+                  <p className="mt-2 text-[15px] text-white/70">
+                    {[onNow.programme.episode, formatRange(onNow.programme), onNow.timeLeft].filter(Boolean).join(" · ")}
+                  </p>
+                  <ProgressBar value={onNow.progress} className="mt-3.5 max-w-md" />
+                  {onNow.programme.description ? (
+                    <p className="mt-4 max-w-2xl text-[15px] leading-6 text-white/75">{onNow.programme.description}</p>
                   ) : null}
-                </div>
+                </>
               ) : null}
+              <RoseButton
+                quiet
+                className="mt-5"
+                aria-pressed={favorite}
+                onClick={() => setFavorite(toggleFavoriteChannel(channelId))}
+              >
+                <Heart className={favorite ? "h-4 w-4 fill-[#ef7f8d] text-[#ef7f8d]" : "h-4 w-4"} />
+                {favorite ? "In your favorites" : "Add to favorites"}
+              </RoseButton>
             </div>
-            <RoseButton
-              quiet
-              aria-pressed={favorite}
-              onClick={() => setFavorite(toggleFavoriteChannel(channelId))}
-            >
-              <Heart className={favorite ? "h-4 w-4 fill-[#ef7f8d] text-[#ef7f8d]" : "h-4 w-4"} />
-              {favorite ? "In your favorites" : "Add to favorites"}
-            </RoseButton>
+            {comingUp.length ? (
+              <section aria-labelledby="coming-up" className="w-full md:w-[340px]">
+                <h2 id="coming-up" className="text-[17px] font-semibold text-white">
+                  Coming up
+                </h2>
+                <ol className="mt-2 divide-y divide-white/[0.07]">
+                  {comingUp.map((programme) => (
+                    <li key={programme.startsAt} className="flex gap-4 py-3">
+                      <span className="w-[68px] shrink-0 text-[14px] leading-5 text-white/55">
+                        {formatClock(programme.startsAt)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-medium leading-5 text-white/90">{programme.title}</span>
+                        {programme.episode ? (
+                          <span className="block text-[13px] leading-5 text-white/55">{programme.episode}</span>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
           </div>
         ) : null}
       </div>

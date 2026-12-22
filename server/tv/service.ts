@@ -2,6 +2,7 @@ import type {
   TvChannelSummary,
   TvChannelsResponse,
   TvGuideResponse,
+  TvTimelineResponse,
   TvHomeResponse,
   TvPlaybackResponse,
   TvSectionResponse,
@@ -14,7 +15,7 @@ import {
   summarizeChannel,
   type CatalogChannel,
 } from "./catalog";
-import { getGuideEntry, isGuideReady, refreshGuide } from "./guide";
+import { getProgrammes, isGuideReady, programmesAt, programmesBetween, refreshGuide } from "./guide";
 
 function resolveSummary(id: string, catalog: CatalogChannel[]): TvChannelSummary | null {
   const definition = getChannelDefinition(id);
@@ -101,10 +102,25 @@ export async function getGuide(): Promise<TvGuideResponse> {
   const { channels } = resolveIds(SECTIONS.all.channelIds, await loadCatalog());
   const guide: TvGuideResponse["channels"] = {};
   for (const channel of channels) {
-    const entry = getGuideEntry(channel.id, channel.providerName);
+    const entry = programmesAt(getProgrammes(channel.id, channel.providerName), Date.now());
     if (entry) guide[channel.id] = entry;
   }
   return { ok: true, ready: isGuideReady(), channels: guide };
+}
+
+const TIMELINE_MS = 6 * 60 * 60 * 1000;
+
+export async function getTimeline(): Promise<TvTimelineResponse> {
+  refreshGuide();
+  const { channels } = resolveIds(SECTIONS.all.channelIds, await loadCatalog());
+  const now = Date.now();
+  const timeline: TvTimelineResponse["channels"] = {};
+  for (const channel of channels) {
+    const programmes = getProgrammes(channel.id, channel.providerName);
+    const coming = programmesBetween(programmes, now, now + TIMELINE_MS);
+    if (coming.length) timeline[channel.id] = coming;
+  }
+  return { ok: true, ready: isGuideReady(), channels: timeline };
 }
 
 export async function getChannelPlayback(

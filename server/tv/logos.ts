@@ -15,7 +15,8 @@ const iptvTuner = (file: string) =>
 
 export const CHANNEL_LOGOS: Record<string, string[]> = {
   "hbo": [tvLogo("united-states", "hbo-us.png")],
-  "hbo-signature": [tvLogo("united-states", "hbo-us.png")],
+  // Drawn as text: the plain HBO logo made the two channels look the same.
+  "hbo-signature": [],
   "showtime": [tvLogo("united-states", "showtime-us.png")],
   "showtime-women": [tvLogo("united-states", "showtime-women-us.png"), tvLogo("united-states", "showtime-us.png")],
   "starz-cinema": [tvLogo("united-states", "starz-cinema-us.png")],

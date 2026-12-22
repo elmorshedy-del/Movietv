@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type {
   TvChannelsResponse,
   TvGuideResponse,
+  TvTimelineResponse,
   TvHomeResponse,
   TvPlaybackResponse,
   TvSectionResponse,
@@ -44,6 +45,17 @@ export function fetchPlayback(channelId: string, variant = 0, signal?: AbortSign
     `/api/tv/channel/${encodeURIComponent(channelId)}?${params}`,
     signal,
   );
+}
+
+/** The next few hours on every channel; only asked for where it is shown. */
+export function useTimeline(enabled = true) {
+  return useQuery({
+    queryKey: ["tv", "timeline"],
+    queryFn: ({ signal }) => getJson<TvTimelineResponse>("/api/tv/timeline", signal),
+    enabled,
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.ready === false ? 4_000 : 5 * 60_000),
+  });
 }
 
 export function useSection(sectionId: string) {

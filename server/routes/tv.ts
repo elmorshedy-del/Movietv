@@ -1,6 +1,6 @@
 import { Router, type Response } from "express";
 import type { TvApiError } from "@shared/tv";
-import { getChannelPlayback, getChannels, getGuide, getHome, getSection } from "../tv/service";
+import { getChannelPlayback, getChannels, getGuide, getHome, getTimeline, getSection } from "../tv/service";
 
 export const tvRouter = Router();
 
@@ -50,6 +50,16 @@ tvRouter.get("/channels", async (req, res) => {
 tvRouter.get("/now", async (_req, res) => {
   try {
     const body = await getGuide();
+    res.setHeader("Cache-Control", "no-store");
+    res.json(body);
+  } catch (error) {
+    sendError(res, 502, error);
+  }
+});
+
+tvRouter.get("/timeline", async (_req, res) => {
+  try {
+    const body = await getTimeline();
     res.setHeader("Cache-Control", "no-store");
     res.json(body);
   } catch (error) {

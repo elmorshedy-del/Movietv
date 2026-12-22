@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import type { TvChannelSummary } from "@shared/tv";
+import { formatRange } from "@/lib/guide";
 import { cn } from "@/lib/utils";
-import ChannelLogo, { useChannelLogo } from "./ChannelLogo";
 import { useGuide } from "./GuideProvider";
-import ProgressBar from "./ProgressBar";
+import LiveTile from "./LiveTile";
 
 export default function ChannelCard({
   channel,
@@ -12,42 +12,31 @@ export default function ChannelCard({
   channel: TvChannelSummary;
   className?: string;
 }) {
-  const logo = useChannelLogo(channel);
   const onNow = useGuide().onNow(channel.id);
-  const quality = channel.quality === "unknown" ? null : channel.quality.toUpperCase();
 
   return (
     <Link
       to={`/watch/${encodeURIComponent(channel.id)}`}
       data-tv-channel-card
-      aria-label={onNow ? `${channel.label}: ${onNow.programme.title}` : channel.label}
       className={cn(
-        "group relative flex h-[152px] w-[204px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[linear-gradient(160deg,#241719_0%,#171012_60%,#120c0d_100%)] outline-none transition-colors duration-200 hover:border-[#ef7f8d]/45 focus-visible:ring-2 focus-visible:ring-[#f47f8c]",
+        "group block w-[232px] shrink-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#f47f8c] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0d090a] sm:w-[272px]",
         className,
       )}
     >
-      {quality ? (
-        <span className="absolute right-3 top-2.5 text-[11px] font-semibold text-white/50">{quality}</span>
+      <LiveTile channel={channel} onNow={onNow} sizes="(min-width: 640px) 290px, 240px" />
+      <span className="mt-2.5 block truncate text-[15px] font-semibold leading-5 text-white">
+        {onNow?.programme.title ?? channel.label}
+      </span>
+      {onNow ? (
+        <span className="mt-0.5 block truncate text-[13px] leading-5 text-white/60">
+          <span className="sm:hidden">
+            {onNow.timeLeft} · {channel.label}
+          </span>
+          <span className="hidden sm:inline">
+            {channel.label} · {formatRange(onNow.programme)}
+          </span>
+        </span>
       ) : null}
-      <span className="flex min-h-0 flex-1 items-center justify-center px-6 pt-3">
-        <ChannelLogo
-          channel={channel}
-          logo={logo}
-          className="max-h-[46px] max-w-[132px] transition-transform duration-200 motion-safe:group-hover:scale-105"
-        />
-      </span>
-      <span className="block px-3.5 pb-3.5">
-        {/* A drawn name is already the logo, so it isn't written twice. */}
-        {logo.src ? (
-          <span className="block truncate text-[14px] font-semibold leading-5 text-white">{channel.label}</span>
-        ) : null}
-        {onNow ? (
-          <>
-            <span className="block truncate text-[13px] leading-5 text-white/65">{onNow.programme.title}</span>
-            <ProgressBar value={onNow.progress} className="mt-1.5" />
-          </>
-        ) : null}
-      </span>
     </Link>
   );
 }

@@ -114,6 +114,23 @@ export function parseXmltvTime(value: string | undefined): number {
   return sign === "-" ? utc + offset : utc - offset;
 }
 
+/** Hosts known to serve real programme artwork; others carry icons or broken links. */
+const ARTWORK_HOSTS = new Set([
+  "dtil.tmsimg.com",
+  "images.metadata.sky.com",
+  "mena-img-epg-cdn-lb.aws.playco.com",
+  "shahid.mbc.net",
+]);
+
+function artworkAddress(value: string): string | undefined {
+  if (!URL.canParse(value)) return undefined;
+  const url = new URL(value);
+  if (!ARTWORK_HOSTS.has(url.hostname)) return undefined;
+  url.protocol = "https:";
+  url.search = "";
+  return url.toString();
+}
+
 /** Pulls out the wanted channels while the file streams, so it is never held whole. */
 export async function readSchedule(
   chunks: AsyncIterable<Uint8Array>,
@@ -147,12 +164,22 @@ export async function readSchedule(
       if (!wanted.has(channel)) continue;
       const startsAt = parseXmltvTime(tag.match(/\bstart="([^"]*)"/)?.[1]);
       const endsAt = parseXmltvTime(tag.match(/\bstop="([^"]*)"/)?.[1]);
-      const title = decodeText(block.match(/<title[^>]*>([^<]*)/)?.[1] ?? "").replace(/^live: /i, "");
+      const read = (tagName: string) =>
+        decodeText(block.match(new RegExp(`<${tagName}[^>]*>([^<]*)`))?.[1] ?? "");
+      const title = read("title").replace(/^live: /i, "");
       if (!title || !(endsAt > startsAt) || endsAt <= now) continue;
 
+      const programme: TvProgramme = { title, startsAt, endsAt };
+      const episode = decodeText(block.match(/<episode-num system="onscreen">([^<]*)/)?.[1] ?? "");
+      const description = read("desc");
+      const image = artworkAddress(decodeText(block.match(/<icon src="([^"]*)"/)?.[1] ?? ""));
+      if (episode) programme.episode = episode;
+      if (description) programme.description = description;
+      if (image) programme.image = image;
+
       const programmes = schedule.get(channel);
-      if (programmes) programmes.push({ title, startsAt, endsAt });
-      else schedule.set(channel, [{ title, startsAt, endsAt }]);
+      if (programmes) programmes.push(programme);
+      else schedule.set(channel, [programme]);
     }
     text = text.slice(position);
   }
@@ -168,6 +195,13 @@ export function programmesAt(programmes: TvProgramme[], at: number): TvGuideEntr
   const now = programmes[index];
   const next = programmes[index + 1];
   return next && !NOT_A_PROGRAMME.test(next.title) ? { now, next } : { now };
+}
+
+/** The rest of the evening: everything real between `at` and `until`. */
+export function programmesBetween(programmes: TvProgramme[], at: number, until: number): TvProgramme[] {
+  return programmes
+    .filter((item) => item.endsAt > at && item.startsAt < until && !NOT_A_PROGRAMME.test(item.title))
+    .map(({ title, startsAt, endsAt, episode }) => ({ title, startsAt, endsAt, episode }));
 }
 
 const REFRESH_MS = 6 * 60 * 60 * 1000;
@@ -237,12 +271,8 @@ export function findGuideChannel(channelId: string, providerName: string | undef
   return GUIDE_CHANNELS[channelId]?.find(({ feed }) => !feed || feed.test(providerName ?? ""));
 }
 
-export function getGuideEntry(
-  channelId: string,
-  providerName: string | undefined,
-  at = Date.now(),
-): TvGuideEntry | null {
+/** Everything known for a channel, or an empty list. */
+export function getProgrammes(channelId: string, providerName: string | undefined): TvProgramme[] {
   const match = findGuideChannel(channelId, providerName);
-  const programmes = match && loaded.get(match.source)?.schedule.get(match.id);
-  return programmes ? programmesAt(programmes, at) : null;
+  return (match && loaded.get(match.source)?.schedule.get(match.id)) ?? [];
 }

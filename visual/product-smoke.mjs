@@ -74,18 +74,16 @@ function validateDesktopStyle(metrics) {
 
   if (metrics.channelCards.length >= 2) {
     const [a, b] = metrics.channelCards;
-    assertMetric("desktop channel card width", a.width, 204, 0.5);
-    assertMetric("desktop channel card height", a.height, 152, 0.5);
-    assertMetric("desktop channel card gap", b.x - (a.x + a.width), 12, 0.75);
+    assertMetric("desktop channel card width", a.width, 272, 0.5);
+    assertMetric("desktop channel card gap", b.x - (a.x + a.width), 16, 0.75);
   } else {
     failures.push("desktop: not enough channel cards for geometry calibration");
   }
 
   if (metrics.categoryCards.length >= 2) {
     const [a, b] = metrics.categoryCards;
-    assertMetric("desktop category card width", a.width, 204, 0.5);
-    assertMetric("desktop category card height", a.height, 152, 0.5);
-    assertMetric("desktop category card gap", b.x - (a.x + a.width), 12, 0.75);
+    assertMetric("desktop category card width", a.width, 272, 0.5);
+    assertMetric("desktop category card gap", b.x - (a.x + a.width), 16, 0.75);
   } else {
     failures.push("desktop: not enough category cards for geometry calibration");
   }

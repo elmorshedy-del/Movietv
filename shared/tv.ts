@@ -78,6 +78,11 @@ export interface TvProgramme {
   /** Epoch milliseconds. */
   startsAt: number;
   endsAt: number;
+  /** As broadcasters write it, e.g. "S2 E5". */
+  episode?: string;
+  description?: string;
+  /** Wide artwork, full size; see client/lib/artwork.ts for smaller ones. */
+  image?: string;
 }
 
 export interface TvGuideEntry {
@@ -91,6 +96,13 @@ export interface TvGuideResponse {
   ready: boolean;
   /** By channel id. Channels without a known schedule are left out. */
   channels: Record<string, TvGuideEntry>;
+}
+
+export interface TvTimelineResponse {
+  ok: true;
+  ready: boolean;
+  /** By channel id: what is on and what follows for the next few hours, in order. */
+  channels: Record<string, TvProgramme[]>;
 }
 
 export interface TvPlaybackResponse {
