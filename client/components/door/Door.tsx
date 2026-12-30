@@ -198,7 +198,7 @@ export default function Door({ onSignedIn, onOpened }: DoorProps) {
             <button
               type="submit"
               disabled={!password.trim() || step !== "waiting"}
-              className="ml-1 h-[42px] shrink-0 rounded-full bg-[#e8707f] px-5 text-sm font-semibold text-[#1c0a0d] transition hover:bg-[#f28793] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8a8ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#160b10] disabled:bg-white/10 disabled:text-white/45"
+              className="ml-1 h-[42px] shrink-0 rounded-full rose-gradient px-5 text-sm font-semibold text-[#1c0a0d] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8a8ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#160b10] disabled:bg-white/10 disabled:bg-none disabled:text-white/45"
             >
               {step === "checking" ? "Opening…" : "Open"}
             </button>

@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Tv, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TvChannelSummary } from "@shared/tv";
 import Billboard, { type Feature } from "@/components/tv/Billboard";
 import { ChannelGridLoading } from "@/components/tv/ChannelGrid";
 import ChannelsDown from "@/components/tv/ChannelsDown";
 import { useGuide } from "@/components/tv/GuideProvider";
+import HeroButtons from "@/components/tv/HeroButtons";
 import HomeRow from "@/components/tv/HomeRow";
 import type { OnNow } from "@/lib/guide";
 import { nameForThisVisit } from "@/lib/her-name";
@@ -13,9 +14,6 @@ import { greetingAt, WELCOME_LINE } from "@/lib/site";
 import { fetchHome, useChannels } from "@/lib/tv-api";
 import { cn } from "@/lib/utils";
 import { getFavoriteChannelIds, getRecentChannelIds, useChannelIds } from "@/lib/tv-preferences";
-
-const HERO_BUTTON =
-  "inline-flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors sm:gap-2.5 sm:px-6 sm:text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f47f8c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100b0c]";
 
 export default function Index() {
   const home = useQuery({
@@ -51,15 +49,7 @@ export default function Index() {
             </h1>
             <p className="mt-4 text-[16px] leading-6 text-white/75">{WELCOME_LINE}</p>
             <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3 lg:pointer-events-auto lg:w-fit">
-              <Link to="/now" className={`${HERO_BUTTON} bg-[#e8707f] text-[#1c0a0d] hover:bg-[#f28793]`}>
-                <Tv className="h-5 w-5" /> What's on now
-              </Link>
-              <Link
-                to="/favorites"
-                className={`${HERO_BUTTON} border border-white/20 bg-[#0d090a]/40 text-white/90 hover:bg-white/[0.08]`}
-              >
-                <Heart className="h-5 w-5" /> Your favorites
-              </Link>
+              <HeroButtons />
             </div>
           </div>
           {feature ? <Billboard {...feature} /> : null}
@@ -71,7 +61,7 @@ export default function Index() {
           to="/watch-together"
           className="group flex items-center gap-4 rounded-2xl border border-[#ef7f8d]/20 bg-[linear-gradient(100deg,#3a1b22,#1c1214_75%)] p-4 transition-colors hover:border-[#ef7f8d]/50 sm:gap-5 sm:p-5"
         >
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e8707f] text-[#1c0a0d]">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full rose-gradient text-[#1c0a0d]">
             <Users className="h-6 w-6" />
           </span>
           <span>
