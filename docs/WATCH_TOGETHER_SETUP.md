@@ -1,7 +1,7 @@
 # Watch Together: setup and how it works
 
-One private room for two people, at `/watch-together`: a shared movie shelf,
-playback that stays in step, chat, and voice.
+For two people, at `/watch-together`: their own movies, playback that stays in step,
+chat, and voice. The page opens straight on the movies; nobody types a name.
 
 The owner chose to build the feature as a whole instead of gate by gate, so this
 file describes what exists. Where it differs from the older `WATCH_TOGETHER_*`
@@ -18,11 +18,11 @@ function hosting such as Netlify cannot hold the live connection.
    website's service. The "AWS SDK" preset names are understood.
 3. On the website's service add the variable `SITE_PASSWORD`, the one password for the
    whole site (see `docs/SITE_PASSWORD.md`).
-4. Deploy, open **Watch Together** and enter a name.
+4. Deploy, open **Watch Together** and add a movie.
 
 | Variable | Needed | Purpose |
 | --- | --- | --- |
-| `SITE_PASSWORD` | yes | Opens the whole site, this room included. |
+| `SITE_PASSWORD` | yes | Opens the whole site, Watch Together included. |
 | Bucket credentials | yes | From step 2. `BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`, or the `AWS_*` equivalents. |
 | `WATCH_S3_PATH_STYLE=1` | rarely | Only if the Credentials tab says the bucket is "path-style". |
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | optional | A relay for voice when the two networks cannot reach each other directly. |
@@ -52,8 +52,10 @@ anything uploaded is lost when it does. `SITE_PASSWORD` is entered in Render.
   gaps over 1.5 s by jumping.
 - The movie waits for whoever is loading. After 8 s the other can carry on alone.
 - If somebody disappears for 5 s the movie pauses and keeps its place.
-- A person is recognised by name: coming in with the same name on another device
-  takes over that seat.
+- Two screens at a time, told apart by the browser they are in. When one closes, another
+  can take its place; a third one is asked to wait for that.
+- Browsers only allow sound after a tap, so a movie that is already open shows "Join" or
+  "Continue" first. "All movies" closes it for both and keeps the place.
 - The place in each movie and the last 200 chat lines are saved in the bucket.
 - On iPhone and iPad an open microphone makes movie sound quieter and duller, so it
   is released whenever it is off, and turns itself off after 10 s of silence.

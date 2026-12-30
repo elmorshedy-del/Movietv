@@ -1,91 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, MicOff, Phone } from "lucide-react";
+import { ChevronLeft, Mic, MicOff } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { isAppleTouchDevice } from "@/watch/device";
-import type { MediaElements } from "@/watch/media-elements";
-import type { PlayerSync } from "@/watch/player-sync";
 import { useMovieUpload } from "@/watch/use-movie-upload";
+import { useSound } from "@/watch/use-sound";
 import { useWatchRoom } from "@/watch/use-watch-room";
-import { VoiceCall, type VoiceState } from "@/watch/voice-call";
 import ChatPanel from "./ChatPanel";
-import { EntranceCard } from "./Entrance";
+import KeepWatching from "./KeepWatching";
 import Library from "./Library";
+import MessageCard from "./MessageCard";
 import Player from "./Player";
+import UploadProgress from "./UploadProgress";
 import { RoseButton } from "./ui";
 
 interface RoomProps {
-  name: string;
-  media: MediaElements;
   hasStorage: boolean;
-  onLeave: () => void;
+  onReopen: () => void;
 }
 
 const showError = (message: string) => toast.error(message);
-const NO_VOICE: VoiceState = { connected: false, micOn: false, partnerSpeaking: false };
 
-export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
-  const room = useWatchRoom(name, showError);
+/** Their movies, and once one is chosen the movie itself, with chat and voice. */
+export default function Room({ hasStorage, onReopen }: RoomProps) {
+  const room = useWatchRoom(showError);
+  const { media, voice, turnOn, toggleMic, syncRef } = useSound(room, showError);
   const upload = useMovieUpload(
     useCallback((title: string) => toast.success(`“${title}” is ready to watch.`), []),
   );
-  const [voice, setVoice] = useState<VoiceState>(NO_VOICE);
   const [expanded, setExpanded] = useState(false);
   const [chatOpen, setChatOpen] = useState(true);
   const stageRef = useRef<HTMLDivElement>(null);
-  const callRef = useRef<VoiceCall | null>(null);
-  const syncRef = useRef<PlayerSync | null>(null);
   const { status, me, partner, playback } = room;
   const movie = playback?.movie ?? null;
-  const partnerHereId = partner?.connected ? partner.participantId : null;
-  const myId = me?.participantId ?? null;
+  const partnerHere = partner?.connected ?? false;
 
-  // Voice
-  const { onSignal, sendSignal, setMicOn } = room;
+  // The other one may have opened it while this page was scrolled down.
+  const inMovie = movie !== null && media !== null;
   useEffect(() => {
-    const call = new VoiceCall(media.voice, media.audioContext, {
-      send: sendSignal,
-      onState: setVoice,
-      beforeMicChange: () => syncRef.current?.expectInterruption(),
-    });
-    callRef.current = call;
-    const stopListening = onSignal((signal) => call.handleSignal(signal));
-    return () => {
-      stopListening();
-      call.close();
-      callRef.current = null;
-    };
-  }, [media, onSignal, sendSignal]);
-
-  const joinedAs = useRef(0);
-  useEffect(() => {
-    if (!myId || room.joinCount === 0) return;
-    if (joinedAs.current !== room.joinCount) {
-      joinedAs.current = room.joinCount;
-      callRef.current?.joined(myId, partnerHereId);
-    } else {
-      callRef.current?.partnerChanged(partnerHereId);
-    }
-  }, [room.joinCount, myId, partnerHereId]);
-
-  useEffect(() => {
-    if (status === "joined") setMicOn(voice.micOn);
-  }, [voice.micOn, room.joinCount, status, setMicOn]);
-
-  const hintedRef = useRef(false);
-  const toggleMic = useCallback(() => {
-    const next = !voice.micOn;
-    callRef.current
-      ?.setMic(next)
-      .then(() => {
-        if (!next || hintedRef.current || !isAppleTouchDevice()) return;
-        hintedRef.current = true;
-        toast("Your microphone turns off by itself when you stop talking, so the movie keeps its full sound.");
-      })
-      .catch((error: unknown) => {
-        showError(error instanceof Error ? error.message : "The microphone didn't open.");
-      });
-  }, [voice.micOn]);
+    if (inMovie) window.scrollTo({ top: 0 });
+  }, [inMovie]);
 
   // Bigger picture. iPhones can only make the bare video full screen, which
   // would hide the chat, so there the room itself fills the page instead.
@@ -155,92 +109,118 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
 
   if (status === "moved") {
     return (
-      <EntranceCard title="See you there">
-        <p className="mt-4 text-[15px] leading-6 text-white/65">
-          You opened the room in another tab or on another device, so this one stepped aside.
-        </p>
-        <RoseButton className="mt-6" onClick={() => onLeave()}>
-          Watch here instead
-        </RoseButton>
-      </EntranceCard>
+      <MessageCard title="It's open in another tab" action="Watch here instead" onAction={onReopen}>
+        So it stopped here.
+      </MessageCard>
     );
   }
   if (status === "full") {
     return (
-      <EntranceCard title="Just for two">
-        <p className="mt-4 text-[15px] leading-6 text-white/65">
-          Two people are already inside. If one of them is you on another device, come in with
-          exactly the same name as there.
-        </p>
-        <RoseButton className="mt-6" onClick={() => onLeave()}>
-          Go back
-        </RoseButton>
-      </EntranceCard>
+      <MessageCard title="It's already open on two screens" action="Try again" onAction={onReopen}>
+        Close it on one of them and it opens here.
+      </MessageCard>
     );
   }
 
   const offline = status !== "joined";
-  const library = (
-    <Library
-      libraryVersion={room.libraryVersion}
-      currentMovieId={movie?.id ?? null}
-      hasStorage={hasStorage}
-      disabled={offline}
-      upload={upload}
-      onSelect={room.selectMovie}
-    />
-  );
-
-  return (
-    <div className="mx-auto w-full max-w-[1280px] lg:px-7 lg:py-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 lg:px-0 lg:pb-4 lg:pt-0">
-        <h1 className="min-w-0 flex-1 basis-[70%] truncate font-display text-xl text-white sm:basis-0 sm:text-2xl">
-          {movie?.title ?? "Movie night"}
-        </h1>
-        <p role="status" className="order-2 mr-auto flex items-center gap-2 text-sm text-white/75 sm:order-none sm:mr-0">
+  const partnerOnMic = !offline && partnerHere && voice.connected && partner!.micOn;
+  const whoIsHere = (
+    <>
+      <p role="status" className="mr-auto flex h-10 items-center gap-2 text-sm text-white/75 sm:mr-0">
+        {partnerOnMic ? (
+          <Mic className="h-4 w-4 text-[#f9a3ac]" aria-hidden="true" />
+        ) : (
           <span
             className={cn(
               "h-2 w-2 rounded-full",
-              offline ? "animate-pulse bg-amber-300" : partnerHereId ? "bg-emerald-400" : "bg-white/30",
+              offline ? "animate-pulse bg-amber-300" : partnerHere ? "bg-emerald-400" : "bg-white/30",
             )}
           />
-          {status === "connecting"
-            ? "Opening the room…"
-            : status === "reconnecting"
-              ? "Reconnecting…"
-              : partnerHereId
-                ? `${partner!.displayName} is here`
-                : partner
-                  ? `${partner.displayName} stepped out`
-                  : "Just you so far"}
-          {partnerHereId && voice.connected ? (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
-                partner!.micOn ? "bg-[#e8707f]/20 text-[#ffb1ba]" : "bg-white/[0.07] text-white/60",
-              )}
-            >
-              {partner!.micOn ? <Mic className="h-3 w-3" /> : <Phone className="h-3 w-3" />}
-              {partner!.micOn ? (voice.partnerSpeaking ? "Talking" : "Mic on") : "Voice ready"}
-            </span>
-          ) : null}
-        </p>
+        )}
+        {status === "connecting"
+          ? "Connecting…"
+          : status === "reconnecting"
+            ? "Reconnecting…"
+            : partnerOnMic
+              ? voice.partnerSpeaking
+                ? "Talking…"
+                : "On the mic"
+              : partnerHere
+                ? "You're both here"
+                : "Just you for now"}
+      </p>
+      {partnerHere || voice.micOn ? (
         <RoseButton
           quiet={!voice.micOn}
-          className="order-2 h-10 px-4 sm:order-none"
           aria-pressed={voice.micOn}
+          aria-label={voice.micOn ? "Mic is on" : "Talk"}
+          className="max-sm:w-11 max-sm:px-0"
           onClick={toggleMic}
         >
           {voice.micOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-          {voice.micOn ? "Mic is on" : "Talk"}
+          <span className="max-sm:hidden">{voice.micOn ? "Mic is on" : "Talk"}</span>
         </RoseButton>
-        <button
-          type="button"
-          onClick={() => onLeave()}
-          className="order-1 h-10 text-sm text-white/60 hover:text-white sm:order-none"
+      ) : null}
+    </>
+  );
+  const chat = (className: string) => (
+    <ChatPanel
+      messages={room.messages}
+      myId={me?.clientId}
+      disabled={offline}
+      onSend={room.sendChat}
+      className={className}
+    />
+  );
+
+  if (!movie || !media) {
+    return (
+      <div
+        // Any tap will do to allow sound, so that a movie the other one picks
+        // can start here too. One that is already open waits for its own button.
+        onClickCapture={movie ? undefined : turnOn}
+        className={cn(
+          "mx-auto grid min-h-[72vh] w-full max-w-[1280px] content-start gap-8 px-5 pb-14 pt-6 sm:px-7 lg:pt-10",
+          partnerHere && "lg:grid-cols-[minmax(0,1fr)_330px]",
+        )}
+      >
+        <Library
+          beside={whoIsHere}
+          libraryVersion={room.libraryVersion}
+          currentMovieId={movie?.id ?? null}
+          hasStorage={hasStorage}
+          disabled={offline}
+          upload={upload}
+          onSelect={(movieId) => {
+            turnOn();
+            if (movieId !== movie?.id) room.selectMovie(movieId);
+          }}
         >
-          Leave
-        </button>
+          {movie ? <KeepWatching room={room} onWatch={turnOn} /> : null}
+          {upload.status ? <UploadProgress upload={upload} /> : null}
+        </Library>
+        {partnerHere
+          ? chat("h-[min(60vh,460px)] rounded-2xl border border-white/[0.07] lg:sticky lg:top-[88px] lg:h-[560px]")
+          : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-[1280px] lg:px-7 lg:py-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 lg:px-0 lg:pb-4 lg:pt-0">
+        <div className="mr-auto min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <button
+            type="button"
+            disabled={offline}
+            onClick={() => room.selectMovie(null)}
+            className="-ml-1.5 inline-flex h-8 items-center gap-0.5 text-sm text-white/65 hover:text-white"
+          >
+            <ChevronLeft className="h-4 w-4" /> All movies
+          </button>
+          <h1 className="truncate font-display text-xl text-white sm:text-2xl">{movie.title}</h1>
+        </div>
+        {whoIsHere}
       </div>
 
       <div
@@ -250,51 +230,44 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
           expanded
             ? "fixed inset-0 z-[60] flex h-[100dvh] w-screen landscape:flex-row portrait:flex-col"
             : "grid border-white/[0.07] lg:grid-cols-[minmax(0,1fr)_330px] lg:overflow-hidden lg:rounded-2xl lg:border",
-          !expanded && !movie && "bg-[#110c0d]",
         )}
       >
-        {movie ? (
-          <div
-            className={cn(
-              "grid min-h-0 min-w-0",
-              expanded
-                ? "flex-1 portrait:aspect-video portrait:flex-none"
-                : "sticky top-[62px] z-10 aspect-video lg:static",
-              expanded && !chatOpen && "portrait:flex-1",
-            )}
-          >
-            <Player
-              room={room}
-              media={media}
-              micOn={voice.micOn}
-              partnerSpeaking={voice.partnerSpeaking}
-              syncRef={syncRef}
-              onToggleMic={toggleMic}
-              expanded={expanded}
-              onToggleExpanded={toggleExpanded}
-              chatOpen={chatOpen}
-              onToggleChat={() => setChatOpen((open) => !open)}
-            />
-          </div>
-        ) : (
-          <div className="min-w-0 lg:min-h-[520px]">{library}</div>
-        )}
-        {chatOpen ? (
-          <ChatPanel
-            messages={room.messages}
-            myName={name}
-            disabled={offline}
-            onSend={room.sendChat}
-            className={cn(
+        <div
+          className={cn(
+            "grid min-h-0 min-w-0",
+            expanded
+              ? "flex-1 portrait:aspect-video portrait:flex-none"
+              : "sticky top-[62px] z-10 aspect-video lg:static",
+            expanded && !chatOpen && "portrait:flex-1",
+          )}
+        >
+          <Player
+            room={room}
+            media={media}
+            micOn={voice.micOn}
+            partnerSpeaking={voice.partnerSpeaking}
+            syncRef={syncRef}
+            onToggleMic={toggleMic}
+            expanded={expanded}
+            onToggleExpanded={toggleExpanded}
+            chatOpen={chatOpen}
+            onToggleChat={() => setChatOpen((open) => !open)}
+          />
+        </div>
+        {chatOpen
+          ? chat(
               expanded
                 ? "landscape:w-[min(330px,40vw)] portrait:flex-1"
                 : "h-[min(52vh,460px)] border-white/[0.07] max-lg:border-t lg:h-0 lg:min-h-full lg:border-l",
-            )}
-          />
-        ) : null}
+            )
+          : null}
       </div>
 
-      {movie ? <div className="pt-4">{library}</div> : null}
+      {upload.status ? (
+        <div className="px-5 pt-5 lg:px-0">
+          <UploadProgress upload={upload} />
+        </div>
+      ) : null}
     </div>
   );
 }

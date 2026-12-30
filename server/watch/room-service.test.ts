@@ -57,11 +57,9 @@ describe("RoomService", () => {
 
     const first = await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A",
     });
     const second = await service.joinParticipant(room.roomId, {
       clientId: "client-b",
-      displayName: "B",
     });
 
     expect(first.participant.participantId).toBe("participant-1");
@@ -70,7 +68,6 @@ describe("RoomService", () => {
     await expect(
       service.joinParticipant(room.roomId, {
         clientId: "client-c",
-        displayName: "C",
       }),
     ).rejects.toBeInstanceOf(RoomCapacityError);
   });
@@ -82,24 +79,20 @@ describe("RoomService", () => {
 
     const first = await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A",
     });
     await service.joinParticipant(room.roomId, {
       clientId: "client-b",
-      displayName: "B",
     });
 
     now = 2_000;
     const reconnect = await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A updated",
     });
 
     expect(reconnect.reconnected).toBe(true);
     expect(reconnect.participant.participantId).toBe(
       first.participant.participantId,
     );
-    expect(reconnect.participant.displayName).toBe("A updated");
     expect(reconnect.participant.lastSeenAtMs).toBe(2_000);
     expect(reconnect.room.participants).toHaveLength(2);
   });
@@ -110,7 +103,6 @@ describe("RoomService", () => {
     const room = await service.createRoom(testMovie());
     const joined = await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A",
     });
 
     now = 2_500;
@@ -135,11 +127,9 @@ describe("RoomService", () => {
     const room = await service.createRoom(testMovie());
     await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A",
     });
     await service.joinParticipant(room.roomId, {
       clientId: "client-b",
-      displayName: "B",
     });
 
     const afterLeave = await service.removeParticipant(room.roomId, "client-a");
@@ -147,7 +137,6 @@ describe("RoomService", () => {
 
     const third = await service.joinParticipant(room.roomId, {
       clientId: "client-c",
-      displayName: "C",
     });
     expect(third.room.participants.map((p) => p.clientId).sort()).toEqual([
       "client-b",
@@ -164,7 +153,6 @@ describe("RoomService", () => {
     created.participants.push({
       participantId: "fake",
       clientId: "fake",
-      displayName: "Fake",
       connected: true,
       micOn: false,
       mediaReady: false,
@@ -196,7 +184,6 @@ describe("RoomService", () => {
     const room = await service.createRoom(testMovie());
     const joined = await service.joinParticipant(room.roomId, {
       clientId: "client-a",
-      displayName: "A",
     });
 
     expect(room.roomId).toMatch(/^room_[A-Za-z0-9_-]{22}$/);

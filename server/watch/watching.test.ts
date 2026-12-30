@@ -20,8 +20,8 @@ async function couple() {
     nowMs: () => clock.now,
   });
   const { roomId } = await service.createRoom(movie());
-  await service.joinParticipant(roomId, { clientId: "a", displayName: "Him" });
-  await service.joinParticipant(roomId, { clientId: "b", displayName: "Her" });
+  await service.joinParticipant(roomId, { clientId: "a" });
+  await service.joinParticipant(roomId, { clientId: "b" });
   let commands = 0;
   const intent = (type: "play" | "pause", roomEpoch = 1) =>
     service.applyIntent({ type, roomId, roomEpoch, cmdId: `cmd-${++commands}` });
@@ -121,14 +121,12 @@ describe("watching together", () => {
     expect(again.timeline?.mediaTimeSeconds).toBe(0);
   });
 
-  it("gives a person their own seat back on another device", async () => {
+  it("lets a new screen in once one of the two has gone", async () => {
     const { service, roomId } = await couple();
-    const moved = await service.joinParticipant(roomId, {
-      clientId: "phone",
-      displayName: "her",
-    });
-    expect(moved.replacedClientId).toBe("b");
-    expect(moved.room.participants).toHaveLength(2);
+    await expect(service.joinParticipant(roomId, { clientId: "phone" })).rejects.toThrow();
+    await service.setParticipantConnected(roomId, "a", false);
+    const joined = await service.joinParticipant(roomId, { clientId: "phone" });
+    expect(joined.room.participants.map((person) => person.clientId)).toEqual(["b", "phone"]);
   });
 
   it("pauses and keeps the place when somebody leaves", async () => {
@@ -145,7 +143,7 @@ describe("watching together", () => {
   it("stores a chat line once", async () => {
     const { service, roomId } = await couple();
     expect(await service.addMessage(roomId, "b", "m1", "hi")).toMatchObject({
-      authorName: "Her",
+      authorId: "b",
       text: "hi",
     });
     expect(await service.addMessage(roomId, "b", "m1", "hi")).toBeNull();

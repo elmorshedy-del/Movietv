@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Heart, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import Artwork from "@/components/tv/Artwork";
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { HeartInTheSky, Stars, TheTwoOfUs } from "./Sky";
 
 const EACH_FILM_MS = 8_000;
+/** One size for the screen and its glow, so each picture is fetched once. */
+const SCREEN_SIZES = "(min-width: 1024px) 700px, (min-width: 640px) 640px, 100vw";
 
 const WIDTH = "mx-auto w-full max-w-[1280px] px-5 sm:px-7";
 /** Greeting on the left and screen on the right; on phones, one above the other. */
@@ -26,20 +28,29 @@ interface OpenAirCinemaProps {
 export default function OpenAirCinema({ films, isLoading }: OpenAirCinemaProps) {
   const [failed, setFailed] = useState<string[]>([]);
   const playable = films.filter(({ onNow }) => !failed.includes(onNow.programme.image!));
-  const { film, seen, choose, hold } = useProjector(playable);
+  const [ready, setReady] = useState<string[]>([]);
+  const { film, onScreen, seen, choose, hold } = useProjector(playable, ready);
   const now = new Date();
 
   /** Every film she has seen, and the one after, laid over each other so they can cross-fade. */
-  const layers = (sizes: string, className: string, shown: string) =>
+  const layers = (className: string, shown: string) =>
     playable
       .filter(({ channel }) => seen.includes(channel.id))
       .map(({ channel, onNow }) => (
         <Artwork
           key={channel.id + onNow.programme.image}
           image={onNow.programme.image!}
-          sizes={sizes}
+          sizes={SCREEN_SIZES}
+          first={channel.id === film?.channel.id}
+          onReady={() => setReady((list) => [...new Set([...list, channel.id + onNow.programme.image])])}
           onFail={() => setFailed((list) => [...list, onNow.programme.image!])}
-          className={cn("absolute duration-[1600ms]", className, channel.id === film?.channel.id ? shown : "opacity-0")}
+          className={cn(
+            "absolute",
+            // The first one takes over as fast as the name fades; after that they melt slowly.
+            ready.length > 1 ? "duration-[1600ms]" : "duration-700",
+            className,
+            channel.id === onScreen ? shown : "opacity-0",
+          )}
         />
       ));
 
@@ -62,28 +73,28 @@ export default function OpenAirCinema({ films, isLoading }: OpenAirCinemaProps) 
 
         <div className="relative mx-auto mt-12 w-full max-w-[640px] lg:mx-0 lg:mt-14 lg:max-w-none">
           {/* The show's own colours light up the air around the screen. */}
-          {layers("240px", "screen-air inset-0 aspect-video w-full", "opacity-80")}
+          {layers("screen-air inset-0 aspect-video w-full", "opacity-80")}
           <CinemaScreen film={film}>
-            {film ? (
-              layers("(min-width: 1024px) 700px, (min-width: 640px) 640px, 100vw", "inset-0 h-full w-full", "opacity-100")
-            ) : (
-              <span
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center gap-3 font-script text-[54px] text-[#f5e7df] lg:text-[84px]",
-                  isLoading && "motion-safe:animate-pulse",
-                )}
-              >
+            {/* The site's name stays up until the first picture is there to take its place. */}
+            <span
+              className={cn(
+                "absolute inset-0 flex items-center justify-center gap-3 font-script text-[54px] text-[#f5e7df] transition-opacity duration-700 lg:text-[84px]",
+                onScreen && "opacity-0",
+              )}
+            >
+              <span className={cn("flex items-center gap-3", isLoading && "motion-safe:animate-pulse")}>
                 {SITE_NAME}
                 <Heart className="h-7 w-7 -rotate-6 text-[#ef6f7d] lg:h-11 lg:w-11" strokeWidth={1.6} />
               </span>
-            )}
+            </span>
+            {layers("inset-0 h-full w-full", "opacity-100")}
           </CinemaScreen>
           <span className="screen-leg left-[13%]" />
           <span className="screen-leg right-[13%]" />
         </div>
       </div>
 
-      <Hill>{layers("240px", "ground-light", "opacity-75")}</Hill>
+      <Hill>{layers("ground-light", "opacity-75")}</Hill>
 
       <div className="relative z-[3] bg-[#0d090a] pb-3 lg:pb-8">
         <div className={cn(WIDTH, COLUMNS)}>
@@ -97,11 +108,12 @@ export default function OpenAirCinema({ films, isLoading }: OpenAirCinemaProps) 
 }
 
 /** Goes through the films by itself until she picks one; waits while she is looking. */
-function useProjector(films: Film[]) {
+function useProjector(films: Film[], ready: string[]) {
   const [chosen, setChosen] = useState<string>();
   const [seen, setSeen] = useState<string[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [byHand, setByHand] = useState(false);
+  const lastOnScreen = useRef<string>();
 
   // The list changes as shows end, so the place in it is kept by channel.
   const index = Math.max(0, films.findIndex(({ channel }) => channel.id === chosen));
@@ -113,19 +125,26 @@ function useProjector(films: Film[]) {
     setChosen(id);
   };
 
+  // A picture only takes over once it is all there; until then the last one stays.
+  const isReady = ({ channel, onNow }: Film) => ready.includes(channel.id + onNow.programme.image);
+  if (film && isReady(film)) lastOnScreen.current = film.channel.id;
+  const onScreen = films.find((each) => each.channel.id === lastOnScreen.current && isReady(each))?.channel.id;
+
   const nextId = next?.channel.id;
+  const nextIsReady = next !== undefined && isReady(next);
   useEffect(() => {
-    if (!nextId || waiting || byHand || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!nextId || !nextIsReady || waiting || byHand || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (!document.hidden) show(nextId);
     }, EACH_FILM_MS);
     return () => clearInterval(timer);
-  }, [nextId, waiting, byHand]);
+  }, [nextId, nextIsReady, waiting, byHand]);
 
   return {
     film,
-    // The next one is fetched ahead, so it is there when its turn comes.
-    seen: [...seen, film?.channel.id, nextId],
+    onScreen,
+    // The next one is fetched ahead for its turn, but never beside the one she is waiting for.
+    seen: [...seen, film?.channel.id, onScreen && onScreen === film?.channel.id ? nextId : undefined],
     choose: (id: string) => {
       setByHand(true);
       show(id);

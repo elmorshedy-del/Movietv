@@ -7,12 +7,17 @@ export default function Artwork({
   image,
   sizes,
   className,
+  first = false,
+  onReady,
   onFail,
 }: {
   image: string;
   /** How wide it is shown, as in <img sizes>. */
   sizes: string;
   className?: string;
+  /** The picture the page is waiting for, so it goes ahead of the others. */
+  first?: boolean;
+  onReady?: () => void;
   onFail?: () => void;
 }) {
   const [loaded, setLoaded] = useState(false);
@@ -22,12 +27,17 @@ export default function Artwork({
       srcSet={[480, 640, 960, 1280].map((width) => `${artworkUrl(image, width)} ${width}w`).join(", ")}
       sizes={sizes}
       alt=""
-      loading="lazy"
+      loading={first ? "eager" : "lazy"}
+      // React 18 only passes this on when it is written in lower case.
+      {...(first ? { fetchpriority: "high" } : {})}
       decoding="async"
       referrerPolicy="no-referrer"
-      onLoad={() => setLoaded(true)}
+      onLoad={() => {
+        setLoaded(true);
+        onReady?.();
+      }}
       onError={onFail}
-      className={cn("object-cover transition-opacity duration-500", !loaded && "opacity-0", className)}
+      className={cn("object-cover transition-opacity duration-500", className, !loaded && "opacity-0")}
     />
   );
 }

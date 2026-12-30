@@ -13,7 +13,8 @@ function clock(ms: number): string {
 
 interface ChatPanelProps {
   messages: WatchChatMessage[];
-  myName: string;
+  /** This screen's clientId. */
+  myId: string | undefined;
   disabled: boolean;
   onSend: (text: string) => void;
   className?: string;
@@ -21,7 +22,7 @@ interface ChatPanelProps {
 
 export default function ChatPanel({
   messages,
-  myName,
+  myId,
   disabled,
   onSend,
   className,
@@ -69,8 +70,7 @@ export default function ChatPanel({
           </p>
         ) : null}
         {messages.map((message) => {
-          const mine =
-            message.authorName.toLocaleLowerCase() === myName.toLocaleLowerCase();
+          const mine = message.authorId === myId;
           return (
             <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
               <div
@@ -86,7 +86,6 @@ export default function ChatPanel({
                   {message.text}
                 </p>
                 <p className={cn("mt-0.5 text-[11px]", mine ? "text-black/55" : "text-white/50")}>
-                  {mine ? "" : `${message.authorName} · `}
                   {clock(message.sentAtMs)}
                 </p>
               </div>

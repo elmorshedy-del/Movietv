@@ -26,7 +26,7 @@ export type RoomStatus =
   | "connecting"
   | "joined"
   | "reconnecting"
-  /** The same person opened the room somewhere else. */
+  /** The same screen has it open in another tab. */
   | "moved"
   | "full";
 
@@ -66,10 +66,7 @@ function clientId(): string {
   }
 }
 
-export function useWatchRoom(
-  displayName: string,
-  onError: (message: string) => void,
-): WatchRoom {
+export function useWatchRoom(onError: (message: string) => void): WatchRoom {
   const [status, setStatus] = useState<RoomStatus>("connecting");
   const [myId, setMyId] = useState<string | null>(null);
   const [participants, setParticipants] = useState<WatchParticipant[]>([]);
@@ -96,7 +93,7 @@ export function useWatchRoom(
       if (socket.connected) socket.emit(WATCH_EVENTS.clock, { t0ClientMs: Date.now() });
     };
     const join = () =>
-      socket.emit(WATCH_EVENTS.join, { roomId: OUR_ROOM_ID, clientId: device, displayName });
+      socket.emit(WATCH_EVENTS.join, { roomId: OUR_ROOM_ID, clientId: device });
 
     const applyPlayback = (next: WatchPlaybackState) => {
       epochRef.current = next.timeline?.roomEpoch ?? null;
@@ -184,7 +181,7 @@ export function useWatchRoom(
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [displayName]);
+  }, []);
 
   const send = useCallback((event: string, payload: object) => {
     socketRef.current?.emit(event, { roomId: OUR_ROOM_ID, ...payload });

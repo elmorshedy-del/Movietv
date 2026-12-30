@@ -279,7 +279,6 @@ export default function Player({
   }, []);
 
   const showControls = controlsShown || !wantsPlaying || waiting || subtitleMenu || dragging !== null;
-  const partnerName = room.partner?.displayName ?? "them";
 
   let overlay: React.ReactNode = null;
   if (loadError) {
@@ -300,9 +299,7 @@ export default function Player({
     overlay = (
       <Notice
         busy
-        text={
-          waitingForMe ? "Loading the movie…" : `Waiting for ${partnerName}…`
-        }
+        text={waitingForMe ? "Loading the movie…" : "Waiting for the other screen…"}
       >
         {offerSkip ? (
           <RoseButton quiet onClick={room.skipWait}>
@@ -310,6 +307,17 @@ export default function Player({
           </RoseButton>
         ) : null}
       </Notice>
+    );
+  } else if (!wantsPlaying) {
+    overlay = (
+      <button
+        type="button"
+        aria-label="Play"
+        onClick={togglePlay}
+        className="rose-gradient absolute left-1/2 top-1/2 grid h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[#1c0a0d] shadow-2xl transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-safe:hover:scale-105 lg:h-[88px] lg:w-[88px]"
+      >
+        <Play className="ml-1 h-8 w-8 fill-current lg:h-10 lg:w-10" aria-hidden="true" />
+      </button>
     );
   }
 
@@ -372,7 +380,7 @@ export default function Player({
 
       {overlay}
 
-      {!chatOpen ? <LatestMessage messages={room.messages} myName={room.me?.displayName} /> : null}
+      {!chatOpen ? <LatestMessage messages={room.messages} myId={room.me?.clientId} /> : null}
 
       <div
         className={cn(
@@ -531,10 +539,10 @@ function Notice({
 /** With the chat hidden, a new line still floats by over the movie. */
 function LatestMessage({
   messages,
-  myName,
+  myId,
 }: {
   messages: WatchChatMessage[];
-  myName: string | undefined;
+  myId: string | undefined;
 }) {
   const [shown, setShown] = useState<WatchChatMessage | null>(null);
   const latest = messages[messages.length - 1];
@@ -543,19 +551,18 @@ function LatestMessage({
   useEffect(() => {
     if (!latest || latest.id === seen.current) return;
     seen.current = latest.id;
-    if (latest.authorName === myName) {
+    if (latest.authorId === myId) {
       setShown(null);
       return;
     }
     setShown(latest);
     const timer = window.setTimeout(() => setShown(null), 6_000);
     return () => window.clearTimeout(timer);
-  }, [latest, myName]);
+  }, [latest, myId]);
 
   if (!shown) return null;
   return (
     <div className="pointer-events-none absolute left-4 top-4 max-w-[70%] rounded-2xl rounded-bl-md bg-black/75 px-4 py-2 text-[15px] text-white shadow-lg">
-      <span className="mr-2 font-semibold text-[#f9a3ac]">{shown.authorName}</span>
       <span dir="auto">{shown.text}</span>
     </div>
   );

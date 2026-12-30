@@ -51,15 +51,12 @@ export class ParticipantNotFoundError extends Error {
 
 export interface JoinParticipantInput {
   clientId: string;
-  displayName: string;
 }
 
 export interface JoinParticipantResult {
   room: StoredWatchRoom;
   participant: WatchParticipant;
   reconnected: boolean;
-  /** The other device this person was on, which must now be let go. */
-  replacedClientId: string | null;
 }
 
 export interface RestoredRoomState {
@@ -95,10 +92,6 @@ function assertMovieContract(movie: WatchMovie): void {
       "movie.durationMs must equal fingerprint.expectedDurationMs",
     );
   }
-}
-
-function sameName(a: string, b: string): boolean {
-  return a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 }
 
 function positionAt(room: StoredWatchRoom, nowMs: number): number {
@@ -284,29 +277,17 @@ export class RoomService {
     input: JoinParticipantInput,
   ): Promise<JoinParticipantResult> {
     const clientId = input.clientId.trim();
-    const displayName = input.displayName.trim();
 
     if (!clientId) throw new Error("clientId is required");
-    if (!displayName) throw new Error("displayName is required");
 
     const now = this.nowMs();
     let joinedParticipant: WatchParticipant | null = null;
     let reconnected = false;
-    let replacedClientId: string | null = null;
 
     const updatedRoom = await this.store.updateRoom(roomId, (room) => {
-      let existingIndex = room.participants.findIndex(
+      const existingIndex = room.participants.findIndex(
         (participant) => participant.clientId === clientId,
       );
-
-      // The same person arriving on another device (phone instead of laptop)
-      // takes their own seat back rather than being told the room is full.
-      if (existingIndex < 0) {
-        existingIndex = room.participants.findIndex((participant) =>
-          sameName(participant.displayName, displayName),
-        );
-        replacedClientId = room.participants[existingIndex]?.clientId ?? null;
-      }
 
       // Reconnect identity is resolved before capacity is checked. A full room
       // must still allow either existing clientId to refresh/rejoin its slot.
@@ -319,7 +300,6 @@ export class RoomService {
         const participant: WatchParticipant = {
           ...existing,
           clientId,
-          displayName,
           connected: true,
           mediaReady: false,
           micOn: false,
@@ -348,7 +328,6 @@ export class RoomService {
       const participant: WatchParticipant = {
         participantId: this.participantIdFactory(),
         clientId,
-        displayName,
         connected: true,
         mediaReady: false,
         micOn: false,
@@ -374,7 +353,6 @@ export class RoomService {
       room: updatedRoom,
       participant: joinedParticipant,
       reconnected,
-      replacedClientId,
     };
   }
 
@@ -595,7 +573,7 @@ export class RoomService {
       const author = room.participants.find((person) => person.clientId === clientId);
       if (!author) throw new ParticipantNotFoundError(roomId, clientId);
       if (room.messages.some((message) => message.id === id)) return room;
-      added = { id, authorName: author.displayName, text, sentAtMs: now };
+      added = { id, authorId: author.clientId, text, sentAtMs: now };
       return {
         ...room,
         messages: [...room.messages, added].slice(-MAX_CHAT_MESSAGES),

@@ -34,7 +34,6 @@ export const WATCH_EVENTS = {
 export interface WatchJoinPayload {
   roomId: string;
   clientId: string;
-  displayName: string;
 }
 
 export interface WatchLeavePayload {

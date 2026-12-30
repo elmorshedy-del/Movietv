@@ -79,7 +79,6 @@ type WatchSocket = Socket<
 const joinSchema = z.object({
   roomId: z.string().trim().min(1).max(200),
   clientId: z.string().trim().min(1).max(200),
-  displayName: z.string().trim().min(1).max(100),
 });
 
 const leaveSchema = z.object({
@@ -353,7 +352,6 @@ export function attachWatchSocketServer(
 
           const result = await roomService.joinParticipant(input.roomId, {
             clientId: input.clientId,
-            displayName: input.displayName,
           });
 
           if (!socket.connected) {
@@ -374,12 +372,6 @@ export function attachWatchSocketServer(
           await socket.join(input.roomId);
 
           dropSocket(replacedSocketId, socket.id);
-          if (result.replacedClientId) {
-            const oldKey = bindingKey(input.roomId, result.replacedClientId);
-            const oldSocketId = activeBindings.get(oldKey);
-            activeBindings.delete(oldKey);
-            dropSocket(oldSocketId, socket.id);
-          }
 
           socket.emit("watch:joined", {
             roomId: input.roomId,

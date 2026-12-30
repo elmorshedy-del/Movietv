@@ -69,7 +69,12 @@ export default function Site({ onReady }: { onReady: () => void }) {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
+        <Sonner
+          theme="dark"
+          toastOptions={{
+            className: "!rounded-2xl !border-white/10 !bg-[#1d1415] !text-[15px] !text-[#f8f1ec]",
+          }}
+        />
         <BrowserRouter>
           <GuideProvider>
             <Routes>

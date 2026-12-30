@@ -18,7 +18,6 @@ export type WatchParticipantState =
 export interface WatchParticipant {
   participantId: string;
   clientId: string;
-  displayName: string;
   connected: boolean;
   /** True once this person's player can play the current movie smoothly. */
   mediaReady: boolean;
@@ -59,7 +58,8 @@ export interface RoomTimeline {
 
 export interface WatchChatMessage {
   id: string;
-  authorName: string;
+  /** The clientId of the screen it was written on. */
+  authorId: string;
   text: string;
   sentAtMs: number;
 }

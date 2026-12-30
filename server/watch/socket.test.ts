@@ -106,11 +106,10 @@ async function join(
   client: ClientSocket,
   roomId: string,
   clientId: string,
-  displayName: string,
 ): Promise<{ joined: WatchJoinedPayload; snapshot: WatchSnapshotPayload }> {
   const joinedPromise = onceEvent<WatchJoinedPayload>(client, "watch:joined");
   const snapshotPromise = onceEvent<WatchSnapshotPayload>(client, "watch:snapshot");
-  client.emit("watch:join", { roomId, clientId, displayName });
+  client.emit("watch:join", { roomId, clientId });
   return {
     joined: await joinedPromise,
     snapshot: await snapshotPromise,
@@ -133,7 +132,7 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     const room = await harness.roomService.createRoom(testMovie());
     const client = await connectClient(harness.url);
 
-    const result = await join(client, room.roomId, "client-a", "A");
+    const result = await join(client, room.roomId, "client-a");
 
     expect(result.joined).toEqual({
       roomId: room.roomId,
@@ -159,8 +158,8 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     const a = await connectClient(harness.url);
     const b = await connectClient(harness.url);
 
-    const firstA = await join(a, room.roomId, "client-a", "A");
-    await join(b, room.roomId, "client-b", "B");
+    const firstA = await join(a, room.roomId, "client-a");
+    await join(b, room.roomId, "client-b");
     a.disconnect();
 
     await waitFor(async () => {
@@ -169,7 +168,7 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     });
 
     const reconnect = await connectClient(harness.url);
-    const rejoined = await join(reconnect, room.roomId, "client-a", "A again");
+    const rejoined = await join(reconnect, room.roomId, "client-a");
 
     expect(rejoined.joined.participantId).toBe(firstA.joined.participantId);
     expect(rejoined.snapshot.participants).toHaveLength(2);
@@ -185,7 +184,7 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     const harness = await createHarness();
     const room = await harness.roomService.createRoom(testMovie());
     const client = await connectClient(harness.url);
-    await join(client, room.roomId, "client-a", "A");
+    await join(client, room.roomId, "client-a");
 
     const snapshotPromise = onceEvent<WatchSnapshotPayload>(client, "watch:snapshot");
     client.emit("watch:state-request", { roomId: room.roomId });
@@ -216,8 +215,8 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     const room = await harness.roomService.createRoom(testMovie());
     const a = await connectClient(harness.url);
     const b = await connectClient(harness.url);
-    await join(a, room.roomId, "client-a", "A");
-    await join(b, room.roomId, "client-b", "B");
+    await join(a, room.roomId, "client-a");
+    await join(b, room.roomId, "client-b");
 
     a.emit("watch:leave", { roomId: room.roomId, clientId: "client-a" });
     await waitFor(async () => {
@@ -226,7 +225,7 @@ describe("Watch Together Socket.IO room lifecycle", () => {
     });
 
     const c = await connectClient(harness.url);
-    const joinedC = await join(c, room.roomId, "client-c", "C");
+    const joinedC = await join(c, room.roomId, "client-c");
     expect(joinedC.snapshot.participants).toHaveLength(2);
   });
 
