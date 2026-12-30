@@ -2,8 +2,8 @@ import type { Server as HttpServer } from "node:http";
 import express, { type Router } from "express";
 import { OUR_ROOM_ID } from "../../shared/watch/constants";
 import type { WatchChatMessage } from "@shared/watch/types";
+import type { SiteAuth } from "../site-auth";
 import { createWatchRouter } from "./api";
-import { WatchAuth } from "./auth";
 import { readWatchConfig, type WatchConfig } from "./config";
 import { InMemoryWatchRoomStore } from "./in-memory-room-store";
 import { MovieLibrary } from "./library";
@@ -41,11 +41,11 @@ function openStorage(config: WatchConfig): MediaStorage | null {
 
 /** Puts the whole feature together from the server's settings. */
 export function createWatchTogether(
+  auth: SiteAuth,
   config: WatchConfig = readWatchConfig(),
 ): WatchTogether {
   const storage = openStorage(config);
   const library = storage && new MovieLibrary(storage);
-  const auth = new WatchAuth(config.passcode);
   const rooms = new RoomService(new InMemoryWatchRoomStore());
   let io: WatchSocketServer | null = null;
   let saveTimer: NodeJS.Timeout | null = null;
@@ -107,7 +107,6 @@ export function createWatchTogether(
   });
   const api = createWatchRouter({
     config,
-    auth,
     library,
     rooms,
     onLibraryChanged: async (movieId) => {

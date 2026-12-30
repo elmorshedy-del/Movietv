@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import type { Server as HttpServer } from "node:http";
 import { createServer } from "./server";
+import { readSitePassword, SiteAuth } from "./server/site-auth";
 import { createWatchTogether } from "./server/watch/together";
 
 // https://vitejs.dev/config/
@@ -32,8 +33,10 @@ function expressPlugin(): Plugin {
     name: "express-plugin",
     apply: "serve", // Only apply during development (serve mode)
     configureServer(server) {
-      const watchTogether = createWatchTogether();
-      const app = createServer({ watchRouter: watchTogether.router });
+      // Set SITE_PASSWORD to work on the password screen; without it, dev is open.
+      const auth = new SiteAuth(readSitePassword(), { openWithoutPassword: true });
+      const watchTogether = createWatchTogether(auth);
+      const app = createServer({ auth, watchRouter: watchTogether.router });
       if (server.httpServer) watchTogether.attach(server.httpServer as HttpServer);
 
       // Add Express app as middleware to Vite dev server

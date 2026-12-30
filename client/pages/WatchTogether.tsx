@@ -11,9 +11,9 @@ import {
 } from "@/watch/media-elements";
 
 export default function WatchTogether() {
-  const session = useQuery({
-    queryKey: ["watch", "session"],
-    queryFn: watchApi.session,
+  const info = useQuery({
+    queryKey: ["watch", "info"],
+    queryFn: watchApi.info,
     gcTime: 0,
   });
   const [inside, setInside] = useState<{ name: string; media: MediaElements } | null>(null);
@@ -25,54 +25,40 @@ export default function WatchTogether() {
   }, []);
   useEffect(() => release, [release]);
 
-  const { refetch } = session;
   const leave = useCallback(() => {
     setInside(null);
     release();
-    void refetch();
-  }, [refetch, release]);
+  }, [release]);
 
   if (inside) {
     return (
       <Room
         name={inside.name}
         media={inside.media}
-        hasStorage={session.data?.hasStorage ?? false}
+        hasStorage={info.data?.hasStorage ?? false}
         onLeave={leave}
       />
     );
   }
-  if (session.isPending) {
+  if (info.isPending) {
     return <div className="min-h-[72vh]" aria-busy="true" />;
   }
-  if (session.isError) {
+  if (info.isError) {
     return (
       <EntranceCard title="Movie night">
-        <p className="mt-4 text-[15px] leading-6 text-white/65">{session.error.message}</p>
-        <RoseButton className="mt-6" onClick={() => void refetch()}>
+        <p className="mt-4 text-[15px] leading-6 text-white/65">{info.error.message}</p>
+        <RoseButton className="mt-6" onClick={() => void info.refetch()}>
           Try again
         </RoseButton>
       </EntranceCard>
     );
   }
-  if (!session.data.hasPasscode) {
-    return (
-      <EntranceCard title="Almost ready">
-        <p className="mt-4 text-[15px] leading-6 text-white/65">
-          This room needs a secret code before anyone can come in. Set WATCH_PASSCODE (at least 6
-          characters) in the site's settings, then open this page again.
-        </p>
-      </EntranceCard>
-    );
-  }
   return (
     <Entrance
-      needsCode={!session.data.signedIn}
       onTap={() => {
         release();
         mediaRef.current = createMediaElements();
       }}
-      onCancel={release}
       onEnter={(name) => {
         const media = mediaRef.current ?? createMediaElements();
         mediaRef.current = media;

@@ -18,7 +18,7 @@ interface RoomProps {
   name: string;
   media: MediaElements;
   hasStorage: boolean;
-  onLeave: (reason: "left" | "signed-out") => void;
+  onLeave: () => void;
 }
 
 const showError = (message: string) => toast.error(message);
@@ -39,10 +39,6 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
   const movie = playback?.movie ?? null;
   const partnerHereId = partner?.connected ? partner.participantId : null;
   const myId = me?.participantId ?? null;
-
-  useEffect(() => {
-    if (status === "signed-out") onLeave("signed-out");
-  }, [status, onLeave]);
 
   // Voice
   const { onSignal, sendSignal, setMicOn } = room;
@@ -163,7 +159,7 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
         <p className="mt-4 text-[15px] leading-6 text-white/65">
           You opened the room in another tab or on another device, so this one stepped aside.
         </p>
-        <RoseButton className="mt-6" onClick={() => onLeave("left")}>
+        <RoseButton className="mt-6" onClick={() => onLeave()}>
           Watch here instead
         </RoseButton>
       </EntranceCard>
@@ -176,7 +172,7 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
           Two people are already inside. If one of them is you on another device, come in with
           exactly the same name as there.
         </p>
-        <RoseButton className="mt-6" onClick={() => onLeave("left")}>
+        <RoseButton className="mt-6" onClick={() => onLeave()}>
           Go back
         </RoseButton>
       </EntranceCard>
@@ -240,7 +236,7 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
         </RoseButton>
         <button
           type="button"
-          onClick={() => onLeave("left")}
+          onClick={() => onLeave()}
           className="order-1 h-10 text-sm text-white/60 hover:text-white sm:order-none"
         >
           Leave

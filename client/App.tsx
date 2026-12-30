@@ -1,91 +1,91 @@
 import "./global.css";
 
-import { Toaster } from "@/components/ui/toaster";
-import { lazy, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import Layout from "@/components/layout/Layout";
-import { GuideProvider } from "@/components/tv/GuideProvider";
-import Favorites from "./pages/Favorites";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import Now from "./pages/Now";
-import Watch from "./pages/Watch";
+import Door from "@/components/door/Door";
+import { onLocked, readSession } from "@/lib/session";
 
-// Only fetched by visitors who open the room; it carries the live connection.
-const WatchTogether = lazy(() => import("./pages/WatchTogether"));
+/** A slow channel list should not keep her waiting outside. */
+const LONGEST_WAIT_MS = 4_000;
 
-/** Addresses from earlier versions of the site, so old links still open something. */
-const MOVED = {
-  "/browse/movies": "/now/movies",
-  "/browse/premium": "/now/movies",
-  "/browse/us-tv": "/now/shows",
-  "/browse/arabic": "/now/arabic",
-  "/browse/style-reality": "/now/reality",
-  "/browse/lifestyle": "/now/reality",
-  "/browse/food-home": "/now/food",
-  "/browse/discover": "/now/documentaries",
-  "/browse/all": "/now",
-  "/movies": "/now/movies",
-  "/tv-shows": "/now/shows",
-  "/talk-shows": "/now/shows",
-  "/arabic-content": "/now/arabic",
-  "/lifestyle": "/now/reality",
-  "/cooking": "/now/food",
-  "/documentaries": "/now/documentaries",
-  "/live-tv": "/now",
-  "/watchlist": "/favorites",
-  "/profile": "/favorites",
-};
+type Stage = "looking" | "locked" | "opening" | "open" | { problem: string };
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
+/**
+ * The front of the site: the password screen, and behind it everything else.
+ * The rest is a separate download that the server refuses until she is signed in.
+ */
+function App() {
+  const [stage, setStage] = useState<Stage>("looking");
+  const [Site, setSite] = useState<ComponentType<{ onReady: () => void }> | null>(null);
+  const siteReadyRef = useRef<() => void>(() => {});
 
-function Page({ children }: { children: React.ReactNode }) {
-  return <Layout>{children}</Layout>;
+  const bringInSite = useCallback(async (next: "opening" | "open") => {
+    try {
+      const { default: Loaded } = await import("./Site");
+      setSite(() => Loaded);
+      setStage(next);
+    } catch {
+      setStage({ problem: "Can't reach the site. Check your connection." });
+    }
+  }, []);
+
+  useEffect(() => {
+    readSession()
+      .then((session) => {
+        if (session.signedIn) return bringInSite("open");
+        setStage(
+          session.hasPassword
+            ? "locked"
+            : { problem: "This site has no password yet, so it stays closed. Set SITE_PASSWORD on the server." },
+        );
+      })
+      .catch((error: Error) => setStage({ problem: error.message }));
+  }, [bringInSite]);
+
+  useEffect(() => onLocked(() => setStage("locked")), []);
+
+  const letHerIn = useCallback(async () => {
+    const ready = new Promise<void>((resolve) => {
+      siteReadyRef.current = resolve;
+      window.setTimeout(resolve, LONGEST_WAIT_MS);
+    });
+    await bringInSite("opening");
+    await ready;
+  }, [bringInSite]);
+  const markReady = useCallback(() => siteReadyRef.current(), []);
+
+  if (typeof stage === "object") {
+    return (
+      <div className="grid min-h-screen place-items-center px-6 text-center">
+        <div>
+          <p role="alert" className="max-w-sm text-[17px] leading-7 text-white/75">
+            {stage.problem}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 h-11 rounded-full bg-[#e8707f] px-6 text-sm font-semibold text-[#1c0a0d] transition-colors hover:bg-[#f28793]"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {Site && (stage === "opening" || stage === "open") ? (
+        // Nothing behind the night sky can be clicked or tabbed to yet.
+        <div key="site" {...(stage === "opening" ? { inert: "" } : {})}>
+          <Site onReady={markReady} />
+        </div>
+      ) : null}
+      {stage === "locked" || stage === "opening" ? (
+        <Door key="door" onSignedIn={letHerIn} onOpened={() => setStage((now) => (now === "opening" ? "open" : now))} />
+      ) : null}
+    </>
+  );
 }
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <GuideProvider>
-          <Routes>
-            <Route path="/" element={<Page><Index /></Page>} />
-            <Route path="/now/:sectionId?" element={<Page><Now /></Page>} />
-            <Route path="/watch/:channelId" element={<Page><Watch /></Page>} />
-            <Route
-              path="/watch-together"
-              element={
-                <Page>
-                  <Suspense fallback={<div className="min-h-[72vh]" />}>
-                    <WatchTogether />
-                  </Suspense>
-                </Page>
-              }
-            />
-            <Route path="/favorites" element={<Page><Favorites /></Page>} />
-
-            {Object.entries(MOVED).map(([from, to]) => (
-              <Route key={from} path={from} element={<Navigate to={to} replace />} />
-            ))}
-            <Route path="*" element={<Page><NotFound /></Page>} />
-          </Routes>
-        </GuideProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
 
 createRoot(document.getElementById("root")!).render(<App />);

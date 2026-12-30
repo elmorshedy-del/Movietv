@@ -16,13 +16,13 @@ function hosting such as Netlify cannot hold the live connection.
    both people; it cannot be changed later.
 2. Open the bucket's **Credentials** tab, choose **Add to Service**, and select the
    website's service. The "AWS SDK" preset names are understood.
-3. On the website's service add the variable `WATCH_PASSCODE`, at least 6
-   characters. A long phrase is best: it is the only lock on the door.
-4. Deploy, open **Watch Together**, enter a name and the code.
+3. On the website's service add the variable `SITE_PASSWORD`, the one password for the
+   whole site (see `docs/SITE_PASSWORD.md`).
+4. Deploy, open **Watch Together** and enter a name.
 
 | Variable | Needed | Purpose |
 | --- | --- | --- |
-| `WATCH_PASSCODE` | yes | The shared code. Changing it signs every device out. |
+| `SITE_PASSWORD` | yes | Opens the whole site, this room included. |
 | Bucket credentials | yes | From step 2. `BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`, or the `AWS_*` equivalents. |
 | `WATCH_S3_PATH_STYLE=1` | rarely | Only if the Credentials tab says the bucket is "path-style". |
 | `CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_API_TOKEN` | optional | A relay for voice when the two networks cannot reach each other directly. |
@@ -35,7 +35,7 @@ Run a single server instance: the live room is held in memory.
 `render.yaml` describes the whole site: the server plus a 20 GB disk for the movies,
 which are then streamed through the server. A disk needs a paid plan and can grow but
 not shrink. On the free plan the site works, but it sleeps after 15 quiet minutes and
-anything uploaded is lost when it does. `WATCH_PASSCODE` is entered in Render.
+anything uploaded is lost when it does. `SITE_PASSWORD` is entered in Render.
 
 ## Movies
 

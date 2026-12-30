@@ -13,14 +13,11 @@ export interface TurnSettings {
 }
 
 export interface WatchConfig {
-  passcode: string | null;
   s3: S3Settings | null;
   /** Keeps movies in a folder instead of a bucket. For running at home. */
   mediaDir: string | null;
   turn: TurnSettings | null;
 }
-
-export const MIN_PASSCODE_LENGTH = 6;
 
 /**
  * Reads the server-only settings. Bucket names accept both Railway's own
@@ -35,7 +32,6 @@ export function readWatchConfig(env: NodeJS.ProcessEnv = process.env): WatchConf
     return null;
   };
 
-  const passcode = read("WATCH_PASSCODE");
   const bucket = read("BUCKET", "AWS_S3_BUCKET_NAME", "AWS_S3_BUCKET", "S3_BUCKET");
   const endpoint = read("ENDPOINT", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3", "S3_ENDPOINT");
   const accessKeyId = read("ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID");
@@ -44,7 +40,6 @@ export function readWatchConfig(env: NodeJS.ProcessEnv = process.env): WatchConf
   const turnToken = read("CLOUDFLARE_TURN_API_TOKEN");
 
   return {
-    passcode: passcode && passcode.length >= MIN_PASSCODE_LENGTH ? passcode : null,
     s3:
       bucket && endpoint && accessKeyId && secretAccessKey
         ? {

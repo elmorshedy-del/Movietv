@@ -1,6 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Heart } from "lucide-react";
-import { watchApi } from "@/watch/api";
 import { RoseButton, TextField } from "./ui";
 
 const NAME_KEY = "watch-together:name";
@@ -26,39 +25,25 @@ export function EntranceCard({ title, children }: { title: string; children: Rea
 }
 
 interface EntranceProps {
-  needsCode: boolean;
   /** Runs inside the tap, so sound may be unlocked there. */
   onTap: () => void;
   onEnter: (name: string) => void;
-  onCancel: () => void;
 }
 
-export default function Entrance({ needsCode, onTap, onEnter, onCancel }: EntranceProps) {
+export default function Entrance({ onTap, onEnter }: EntranceProps) {
   const [name, setName] = useState(savedName);
-  const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed) return;
     onTap();
-    setError(null);
-    setBusy(true);
     try {
-      if (needsCode) await watchApi.signIn(code);
-      try {
-        localStorage.setItem(NAME_KEY, trimmed);
-      } catch {
-        // Private browsing: the name is simply asked again next time.
-      }
-      onEnter(trimmed);
-    } catch (problem) {
-      onCancel();
-      setError(problem instanceof Error ? problem.message : "Try again in a moment.");
-      setBusy(false);
+      localStorage.setItem(NAME_KEY, trimmed);
+    } catch {
+      // Private browsing: the name is simply asked again next time.
     }
+    onEnter(trimmed);
   }
 
   return (
@@ -78,26 +63,8 @@ export default function Entrance({ needsCode, onTap, onEnter, onCancel }: Entran
             required
           />
         </label>
-        {needsCode ? (
-          <label className="block text-sm font-medium text-white/80">
-            Your secret code
-            <TextField
-              className="mt-1.5"
-              type="password"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </label>
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-[#ffa3ad]">
-            {error}
-          </p>
-        ) : null}
-        <RoseButton type="submit" disabled={busy} className="!mt-5 w-full">
-          {busy ? "Opening…" : "Come in"}
+        <RoseButton type="submit" className="!mt-5 w-full">
+          Come in
         </RoseButton>
       </form>
     </EntranceCard>

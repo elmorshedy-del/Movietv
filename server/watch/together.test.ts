@@ -6,7 +6,7 @@ import type { Server as HttpServer } from "node:http";
 import { io as createClient } from "socket.io-client";
 import { closeHttpServer, createHttpServer } from "../http-server";
 import { createServer } from "../index";
-import { WatchAuth } from "./auth";
+import { SiteAuth } from "../site-auth";
 import { MovieLibrary, UPLOAD_PART_BYTES } from "./library";
 import { LocalMediaStorage } from "./storage";
 import { createWatchTogether, type WatchTogether } from "./together";
@@ -18,13 +18,9 @@ let url: string;
 
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "watch-"));
-  together = createWatchTogether({
-    passcode: "our-secret",
-    mediaDir: folder,
-    s3: null,
-    turn: null,
-  });
-  server = createHttpServer(createServer({ watchRouter: together.router }));
+  const auth = new SiteAuth("our-secret");
+  together = createWatchTogether(auth, { mediaDir: folder, s3: null, turn: null });
+  server = createHttpServer(createServer({ auth, watchRouter: together.router }));
   together.attach(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -38,10 +34,10 @@ afterEach(async () => {
 });
 
 async function signIn(): Promise<string> {
-  const response = await fetch(`${url}/api/watch/session`, {
+  const response = await fetch(`${url}/api/session`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ passcode: "our-secret" }),
+    body: JSON.stringify({ password: "our-secret" }),
   });
   return response.headers.get("set-cookie")!.split(";")[0]!;
 }
@@ -123,22 +119,5 @@ describe("MovieLibrary", () => {
     const [movie] = await new MovieLibrary(storage).list();
     expect(movie).toMatchObject({ id: first.movieId, title: "Long one" });
     expect(await storage.list("uploads/")).toEqual([]);
-  });
-});
-
-describe("WatchAuth", () => {
-  it("accepts only its own unexpired cookies and stops guessing", () => {
-    let now = 1_000;
-    const auth = new WatchAuth("our-secret", () => now);
-    const result = auth.signIn("our-secret", "me", true);
-    const cookie = "cookie" in result ? result.cookie.split(";")[0]! : "";
-    expect(auth.isSignedIn(cookie)).toBe(true);
-    expect(new WatchAuth("changed-code", () => now).isSignedIn(cookie)).toBe(false);
-    now += 91 * 24 * 60 * 60 * 1000;
-    expect(auth.isSignedIn(cookie)).toBe(false);
-
-    for (let i = 0; i < 10; i += 1) auth.signIn("guess", "stranger", true);
-    expect(auth.signIn("our-secret", "stranger", true)).toEqual({ error: "too-many-attempts" });
-    expect(auth.signIn("our-secret", "me", true)).toHaveProperty("cookie");
   });
 });

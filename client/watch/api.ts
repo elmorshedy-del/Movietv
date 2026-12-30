@@ -1,7 +1,8 @@
+import { announceLocked } from "@/lib/session";
 import type {
+  WatchInfo,
   WatchLibraryMovie,
   WatchMovie,
-  WatchSessionInfo,
   WatchUploadRequest,
   WatchUploadTicket,
 } from "@shared/watch/media";
@@ -24,6 +25,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     if ((error as { name?: string } | null)?.name === "AbortError") throw error;
     throw new WatchApiError(0, "Can't reach the site. Check your connection.");
   }
+  if (response.status === 401) announceLocked();
   const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!response.ok || data === null) {
     throw new WatchApiError(
@@ -43,9 +45,7 @@ function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
 }
 
 export const watchApi = {
-  session: () => call<WatchSessionInfo>("/session"),
-  signIn: (passcode: string) => sendJson<{ ok: true }>("POST", "/session", { passcode }),
-  signOut: () => call<{ ok: true }>("/session", { method: "DELETE" }),
+  info: () => call<WatchInfo>("/info"),
   iceServers: async () =>
     (await call<{ iceServers: RTCIceServer[] }>("/ice")).iceServers,
 

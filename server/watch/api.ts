@@ -1,8 +1,7 @@
 import express, { type NextFunction, type Request, type Response, type Router } from "express";
 import { z } from "zod";
 import { OUR_ROOM_ID } from "../../shared/watch/constants";
-import type { WatchLibraryMovie, WatchSessionInfo } from "@shared/watch/media";
-import type { WatchAuth } from "./auth";
+import type { WatchInfo, WatchLibraryMovie } from "@shared/watch/media";
 import type { WatchConfig } from "./config";
 import { getIceServers } from "./ice";
 import { LibraryError, UPLOAD_PART_BYTES, type MovieLibrary } from "./library";
@@ -25,16 +24,15 @@ const subtitleSchema = z.object({
 
 interface ApiOptions {
   config: WatchConfig;
-  auth: WatchAuth;
   library: MovieLibrary | null;
   rooms: RoomService;
   /** Tells everyone in the room that the shelf, or this movie, changed. */
   onLibraryChanged: (movieId: string) => Promise<void>;
 }
 
+/** Only reachable with the site's password: createServer checks it first. */
 export function createWatchRouter({
   config,
-  auth,
   library,
   rooms,
   onLibraryChanged,
@@ -42,57 +40,14 @@ export function createWatchRouter({
   const router = express.Router();
   const json = express.json({ limit: "4mb" });
 
-  router.use((req, res, next) => {
+  router.use((_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
-    const origin = req.headers.origin;
-    if (req.method !== "GET" && origin) {
-      let host: string | null = null;
-      try {
-        host = new URL(origin).host;
-      } catch {
-        // An unreadable origin is treated like a foreign one.
-      }
-      if (host !== req.headers.host) {
-        res.status(403).json({ error: "This request came from another site." });
-        return;
-      }
-    }
     next();
   });
 
-  router.get("/session", (req, res) => {
-    const info: WatchSessionInfo = {
-      hasPasscode: config.passcode !== null,
-      hasStorage: library !== null,
-      signedIn: auth.isSignedIn(req.headers.cookie),
-    };
+  router.get("/info", (_req, res) => {
+    const info: WatchInfo = { hasStorage: library !== null };
     res.json(info);
-  });
-
-  router.post("/session", json, (req, res) => {
-    const passcode = z.object({ passcode: z.string().max(200) }).parse(req.body).passcode;
-    const result = auth.signIn(passcode, req.ip ?? "unknown", req.secure);
-    if ("cookie" in result) {
-      res.setHeader("Set-Cookie", result.cookie);
-      res.json({ ok: true });
-      return;
-    }
-    if (result.error === "too-many-attempts") {
-      res.status(429).json({ error: "Too many tries. Wait 15 minutes and try again." });
-      return;
-    }
-    res.status(401).json({ error: "That code isn't right." });
-  });
-
-  router.delete("/session", (req, res) => {
-    res.setHeader("Set-Cookie", auth.signOutCookie(req.secure));
-    res.json({ ok: true });
-  });
-
-  // Everything below is private to the two of them.
-  router.use((req, res, next) => {
-    if (auth.isSignedIn(req.headers.cookie)) next();
-    else res.status(401).json({ error: "Please enter your code again." });
   });
 
   router.get("/ice", async (_req, res) => {

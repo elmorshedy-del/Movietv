@@ -1,7 +1,8 @@
 import path from "node:path";
-import * as express from "express";
 import { createServer } from "./index";
 import { closeHttpServer, createHttpServer } from "./http-server";
+import { readSitePassword, SiteAuth } from "./site-auth";
+import { serveSite } from "./static-site";
 import {
   attachWatchSocketProbe,
   closeWatchSocketProbe,
@@ -11,8 +12,9 @@ import {
 } from "./watch/socket-probe";
 import { createWatchTogether } from "./watch/together";
 
-const watchTogether = createWatchTogether();
-const app = createServer({ watchRouter: watchTogether.router });
+const auth = new SiteAuth(readSitePassword());
+const watchTogether = createWatchTogether(auth);
+const app = createServer({ auth, watchRouter: watchTogether.router });
 const probeEnabled = isWatchSocketProbeEnabled();
 const port = Number(process.env.PORT ?? 3000);
 
@@ -30,28 +32,11 @@ if (probeEnabled) {
 }
 
 // In production, serve the built SPA files.
-const __dirname = import.meta.dirname;
-const distPath = path.join(__dirname, "../spa");
-
-app.use(express.static(distPath));
-
-// Express 5/path-to-regexp no longer accepts a bare "*" route. The named
-// wildcard below includes the root path and keeps API misses as JSON instead
-// of accidentally returning the SPA shell.
-app.get("/{*splat}", (req, res) => {
-  if (
-    req.path.startsWith("/api/") ||
-    req.path === "/api" ||
-    req.path.startsWith("/health")
-  ) {
-    return res.status(404).json({ error: "API endpoint not found" });
-  }
-
-  return res.sendFile(path.join(distPath, "index.html"));
-});
+serveSite(app, auth, path.join(import.meta.dirname, "../spa"));
 
 httpServer.listen(port, () => {
   console.log(`MovieTV server running on port ${port}`);
+  if (!auth.hasPassword) console.warn("SITE_PASSWORD is not set, so the site stays closed.");
   if (probeEnabled) {
     console.log(`Watch Together transport probe enabled at ${WATCH_SOCKET_PROBE_PAGE_PATH}`);
   }

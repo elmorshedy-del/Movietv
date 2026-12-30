@@ -21,5 +21,5 @@ services:
         value: https://korazero.com
       - key: WATCH_MEDIA_DIR
         value: /var/data/movies
-      - key: WATCH_PASSCODE
+      - key: SITE_PASSWORD
         sync: false

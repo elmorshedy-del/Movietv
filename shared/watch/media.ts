@@ -53,8 +53,6 @@ export interface WatchUploadTicket {
   doneParts: number[];
 }
 
-export interface WatchSessionInfo {
-  hasPasscode: boolean;
+export interface WatchInfo {
   hasStorage: boolean;
-  signedIn: boolean;
 }

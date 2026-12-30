@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { announceLocked } from "./session";
 import type {
   TvChannelsResponse,
   TvGuideResponse,
@@ -15,6 +16,7 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     headers: { Accept: "application/json" },
     signal,
   });
+  if (response.status === 401) announceLocked();
   const body = await response.json().catch(() => ({}));
   if (!response.ok || body?.ok === false) {
     throw new Error(body?.error || `Request failed with HTTP ${response.status}`);

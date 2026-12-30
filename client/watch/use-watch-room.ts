@@ -15,7 +15,7 @@ import type {
   WatchPlaybackState,
   WatchRoomSnapshot,
 } from "@shared/watch/types";
-import { watchApi } from "./api";
+import { announceLocked, readSession } from "@/lib/session";
 import { ClockEstimator } from "./clock";
 
 const CLOCK_BURST = 5;
@@ -28,8 +28,7 @@ export type RoomStatus =
   | "reconnecting"
   /** The same person opened the room somewhere else. */
   | "moved"
-  | "full"
-  | "signed-out";
+  | "full";
 
 export interface WatchRoom {
   status: RoomStatus;
@@ -168,12 +167,11 @@ export function useWatchRoom(
       }
     });
     socket.on("connect_error", () => {
-      void watchApi
-        .session()
+      void readSession()
         .then((session) => {
           if (stopped || session.signedIn) return;
           socket.disconnect();
-          setStatus("signed-out");
+          announceLocked();
         })
         .catch(() => {});
     });
