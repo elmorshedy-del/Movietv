@@ -215,7 +215,7 @@ export async function uploadMovie({
           if (attempt >= MAX_TRIES || hopeless) {
             throw new Error(
               status === 401
-                ? "You were signed out. Enter your code, then choose the same file to carry on."
+                ? "You were signed out. Enter the password, then choose the same file to carry on."
                 : "The connection kept dropping. Choose the same file again to carry on from here.",
             );
           }

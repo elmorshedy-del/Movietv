@@ -175,7 +175,7 @@ export default function Door({ onSignedIn, onOpened }: DoorProps) {
               value={password}
               onChange={(event) => type(event.target.value)}
               readOnly={step !== "waiting"}
-              placeholder="Our password"
+              placeholder="Password"
               autoComplete="current-password"
               autoCapitalize="none"
               autoCorrect="off"

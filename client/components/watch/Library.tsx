@@ -124,7 +124,7 @@ export default function Library({
       ) : movies.data.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-white/12 px-6 py-12 text-center">
           <Clapperboard className="mx-auto h-9 w-9 text-[#f9a3ac]" strokeWidth={1.4} />
-          <p className="mt-3 text-[15px] text-white/70">Your shelf is empty. Add your first movie.</p>
+          <p className="mt-3 text-[15px] text-white/70">No movies yet.</p>
         </div>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">

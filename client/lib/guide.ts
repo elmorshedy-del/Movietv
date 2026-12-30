@@ -32,9 +32,23 @@ export function formatTimeLeft(milliseconds: number): string {
 
 /** "8:00 – 9:30 PM", in the way the viewer's own device writes times. */
 export function formatRange({ startsAt, endsAt }: TvProgramme): string {
+  // Across midnight the built-in way would write out both dates.
+  if (new Date(startsAt).toDateString() !== new Date(endsAt).toDateString()) {
+    return `${formatClock(startsAt)} – ${formatClock(endsAt)}`;
+  }
   return new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).formatRange(startsAt, endsAt);
 }
 
 export function formatClock(time: number): string {
   return new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/** "8:00": for the next hours, where AM or PM goes without saying. */
+export function formatShortClock(time: number): string {
+  return new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" })
+    .formatToParts(time)
+    .filter(({ type }) => type !== "dayPeriod")
+    .map(({ value }) => value)
+    .join("")
+    .trim();
 }

@@ -10,7 +10,7 @@ export default function Favorites() {
   const favorites = useChannels(ids);
 
   return (
-    <div className="mx-auto w-full max-w-[1223px] px-5 pb-16 sm:px-7">
+    <div className="mx-auto w-full max-w-[1280px] px-5 pb-16 sm:px-7">
       <PageHeading>Your favorites</PageHeading>
       {!ids.length ? (
         <div className="flex max-w-lg items-start gap-4 rounded-2xl border border-white/[0.07] bg-[#1a1113] p-6">
@@ -18,7 +18,7 @@ export default function Favorites() {
           <div>
             <p className="text-lg font-semibold text-white">Nothing here yet</p>
             <p className="mt-1 text-[15px] leading-6 text-white/65">
-              Open a channel you like and tap the heart. It stays here, on this device.
+              Tap the heart on any channel to save it here.
             </p>
           </div>
         </div>

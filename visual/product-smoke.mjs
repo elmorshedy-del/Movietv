@@ -36,8 +36,7 @@ async function measureDesktopStyle(page) {
       const s = getComputedStyle(el);
       return { fontFamily: s.fontFamily, fontSize: s.fontSize, lineHeight: s.lineHeight };
     };
-    const channelCards = [...document.querySelectorAll('[data-tv-home-row="movies"] [data-tv-channel-card]')].slice(0, 2);
-    const cardRects = channelCards.map((el) => {
+    const [large, small] = [...document.querySelectorAll("[data-tv-kinds] [data-tv-channel-card]")].map((el) => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
@@ -45,34 +44,30 @@ async function measureDesktopStyle(page) {
       header: rect("[data-tv-header]"),
       logo: rect("[data-tv-logo]"),
       logoStyle: style("[data-tv-logo]"),
-      firstRow: rect('[data-tv-home-row="movies"]'),
-      firstRowTitle: rect('[data-tv-home-row="movies"] h2'),
-      firstRowTitleStyle: style('[data-tv-home-row="movies"] h2'),
-      channelCards: cardRects,
+      cinema: rect("[data-tv-cinema]"),
+      firstKind: rect('[data-tv-kinds] [role="tab"]'),
+      large,
+      small,
       footer: rect("[data-tv-footer]"),
     };
   });
 }
 
 function validateDesktopStyle(metrics) {
-  if (!metrics.header || !metrics.logo || !metrics.firstRow || !metrics.firstRowTitle) {
+  const { header, logo, cinema, firstKind, large, small } = metrics;
+  if (!header || !logo || !cinema || !firstKind || !large || !small) {
     failures.push("desktop: missing required visual calibration elements");
     return;
   }
 
-  assertMetric("desktop header height", metrics.header.height, 64, 0.5);
-  assertMetric("desktop logo left", metrics.logo.x, 28, 1);
-  assertMetric("desktop first row left", metrics.firstRow.x, 0, 0.5);
-  assertMetric("desktop first row title left", metrics.firstRowTitle.x, 28, 1);
-  assertMetric("desktop first row title size", Number.parseFloat(metrics.firstRowTitleStyle?.fontSize || "0"), 22, 0.5);
-
-  if (metrics.channelCards.length >= 2) {
-    const [a, b] = metrics.channelCards;
-    assertMetric("desktop channel card width", a.width, 272, 0.5);
-    assertMetric("desktop channel card gap", b.x - (a.x + a.width), 16, 0.75);
-  } else {
-    failures.push("desktop: not enough channel cards for geometry calibration");
-  }
+  assertMetric("desktop header height", header.height, 64, 0.5);
+  assertMetric("desktop logo left", logo.x, 28, 1);
+  assertMetric("desktop sky starts at the very top", cinema.y, 0, 0.5);
+  assertMetric("desktop kinds left", firstKind.x, 28, 1);
+  assertMetric("desktop large channel left", large.x, 28, 1);
+  assertMetric("desktop large channel width", large.width, 573.5, 1);
+  assertMetric("desktop small channel width", small.width, 276.75, 1);
+  assertMetric("desktop channel gap", small.x - (large.x + large.width), 20, 0.75);
 
   const logoFamily = metrics.logoStyle?.fontFamily || "";
   if (!/Allura|Sacramento/i.test(logoFamily)) {
@@ -121,16 +116,23 @@ async function capture(name, viewport) {
 
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.locator('[data-tv-home-row="movies"]').waitFor({ timeout: 30_000 });
-  await page.locator('[data-tv-home-row="arabic"]').waitFor({ timeout: 30_000 });
-  const links = await page
-    .locator('[data-tv-home-row] a[href^="/watch/"]')
-    .evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
-  if (new Set(links).size !== links.length) failures.push(`${name}: a channel is on the home page twice`);
+  const kinds = await page.locator('[data-tv-kinds] [role="tab"]').allTextContents();
+  if (kinds.length !== 6) failures.push(`${name}: expected 6 kinds of channel, got ${kinds.join(", ")}`);
+  const seen = new Set();
+  for (const kind of ["Arabic", "Movies"]) {
+    await page.getByRole("tab", { name: kind, exact: true }).click();
+    const row = page.locator(`[data-tv-home-row="${kind.toLowerCase()}"]`);
+    await row.waitFor({ timeout: 30_000 });
+    const links = await row.locator('a[href^="/watch/"]').evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
+    if (links.length !== 5) failures.push(`${name}: expected 5 ${kind} channels, got ${links.length}`);
+    if (links.some((link) => seen.has(link))) failures.push(`${name}: a channel is under two kinds`);
+    links.forEach((link) => seen.add(link));
+  }
+  const homeWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (homeWidth > viewport.width) failures.push(`${name}: the home page is ${homeWidth}px wide`);
   await page.evaluate(() => document.fonts?.ready);
 
-  const liveLinks = page.locator('a[href^="/watch/"]');
-  const liveCount = await liveLinks.count();
-  if (liveCount < 10) failures.push(`${name}: expected at least 10 rendered live cards, got ${liveCount}`);
+  const liveCount = await page.locator('[data-tv-kinds] a[href^="/watch/"]').count();
 
   const styleMetrics = name === "desktop" ? await measureDesktopStyle(page) : null;
   if (styleMetrics) validateDesktopStyle(styleMetrics);

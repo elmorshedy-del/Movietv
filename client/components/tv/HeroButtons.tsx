@@ -1,8 +1,9 @@
+import { useId } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const BUTTON =
-  "relative isolate inline-flex h-12 items-center gap-2 overflow-hidden rounded-full px-4 text-[14px] font-semibold transition duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] sm:gap-2.5 sm:px-6 sm:text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8a8ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100b0c]";
+  "relative isolate inline-flex h-12 items-center gap-2 overflow-hidden rounded-full px-4 text-[14px] font-semibold max-[379px]:gap-1.5 max-[379px]:px-3 max-[379px]:text-[13px] transition duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] sm:gap-2.5 sm:px-6 sm:text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f8a8ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100b0c]";
 
 /** The two ways into the site from her greeting. */
 export default function HeroButtons() {
@@ -43,17 +44,18 @@ function PlayingTv() {
 }
 
 function BeatingHeart() {
+  const color = useId();
   return (
     <svg viewBox="0 0 24 24" className="beating-heart h-[21px] w-[21px]" aria-hidden="true">
       <defs>
-        <linearGradient id="beating-heart" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={color} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffb79c" />
           <stop offset=".5" stopColor="#f5798b" />
           <stop offset="1" stopColor="#d765a0" />
         </linearGradient>
       </defs>
       <path
-        fill="url(#beating-heart)"
+        fill={`url(#${color})`}
         d="M12 21.2 3.6 12.9a5.6 5.6 0 0 1 7.9-7.9l.5.5.5-.5a5.6 5.6 0 0 1 7.9 7.9Z"
       />
     </svg>

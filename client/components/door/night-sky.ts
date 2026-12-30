@@ -79,7 +79,7 @@ const RIGHT_SIDE = [0.17, 0.31, 0.45, 0.58, 0.7, 0.82, 0.92];
 const LEFT_SIDE = [0.14, 0.3, 0.42, 0.56, 0.69, 0.79, 0.93];
 const OFF_CURVE = [1.02, 0.97, 1.03, 0.98, 1.02, 0.97, 1.0];
 
-function createHeartStars(): HeartStar[] {
+export function createHeartStars(): HeartStar[] {
   const star = (point: Point, from: number | null): HeartStar => ({ ...point, from, glow: 0, lit: false });
   const stars = [star(heartAt(Math.PI), null)];
   RIGHT_SIDE.forEach((_, i) => {

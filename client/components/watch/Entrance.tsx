@@ -48,9 +48,6 @@ export default function Entrance({ onTap, onEnter }: EntranceProps) {
 
   return (
     <EntranceCard title="Movie night">
-      <p className="mt-3 text-[15px] leading-6 text-white/65">
-        Same movie, same moment, wherever you both are.
-      </p>
       <form onSubmit={submit} className="mt-7 space-y-3 text-left">
         <label className="block text-sm font-medium text-white/80">
           Your name

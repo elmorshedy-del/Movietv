@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Heart, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -18,15 +19,21 @@ const ICON_BUTTON =
 
 export default function Header() {
   const { pathname } = useLocation();
+  const scrolled = useScrolled();
+  // At the top of the home page the sky goes all the way up.
+  const overSky = pathname === "/" && !scrolled;
   // "What's on now" stays lit while she looks at one kind of channel.
   const isCurrent = (to: string) => pathname === to || (to === "/now" && pathname.startsWith("/now/"));
 
   return (
     <header
       data-tv-header
-      className="sticky top-0 z-50 h-[64px] border-b border-white/[0.05] bg-[#100b0c]/95 backdrop-blur-md"
+      className={cn(
+        "sticky top-0 z-50 h-[64px] border-b transition-colors duration-300",
+        overSky ? "border-transparent" : "border-white/[0.05] bg-[#100b0c]/95 backdrop-blur-md",
+      )}
     >
-      <div className="mx-auto flex h-full w-full max-w-[1223px] items-center pl-5 pr-3 sm:pl-7 sm:pr-5">
+      <div className="mx-auto flex h-full w-full max-w-[1280px] items-center pl-5 pr-3 sm:pl-7 sm:pr-5">
         <Link
           to="/"
           data-tv-logo
@@ -90,4 +97,15 @@ export default function Header() {
       </div>
     </header>
   );
+}
+
+function useScrolled(): boolean {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 24);
+  useEffect(() => {
+    const look = () => setScrolled(window.scrollY > 24);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return scrolled;
 }

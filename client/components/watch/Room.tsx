@@ -192,7 +192,7 @@ export default function Room({ name, media, hasStorage, onLeave }: RoomProps) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1223px] lg:px-7 lg:py-6">
+    <div className="mx-auto w-full max-w-[1280px] lg:px-7 lg:py-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 lg:px-0 lg:pb-4 lg:pt-0">
         <h1 className="min-w-0 flex-1 basis-[70%] truncate font-display text-xl text-white sm:basis-0 sm:text-2xl">
           {movie?.title ?? "Movie night"}

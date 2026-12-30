@@ -65,7 +65,7 @@ export default function ChatPanel({
       >
         {messages.length === 0 ? (
           <p className="pt-6 text-center text-sm leading-6 text-white/50">
-            Say something sweet.
+            Say hi
           </p>
         ) : null}
         {messages.map((message) => {

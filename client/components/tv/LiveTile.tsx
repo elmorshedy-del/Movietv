@@ -26,7 +26,7 @@ export default function LiveTile({
   return (
     <span
       className={cn(
-        "relative block aspect-video overflow-hidden rounded-xl ring-1 ring-inset ring-white/[0.07]",
+        "@container relative block aspect-video overflow-hidden rounded-xl ring-1 ring-inset ring-white/[0.07]",
         className,
       )}
       style={{ background: brandBackground(channel.id) }}
@@ -62,8 +62,9 @@ export default function LiveTile({
           </span>
         </>
       ) : (
-        // With no schedule there is no progress bar to say it, so the badge does.
-        <span className="absolute left-3 top-3 flex">
+        // With no schedule there is no progress bar to say it, so the badge does,
+        // unless the tile is so small that it would cover the channel's name.
+        <span className="absolute left-3 top-3 hidden @[200px]:flex">
           <LiveBadge />
         </span>
       )}

@@ -40,7 +40,7 @@ export default function Now() {
   const isLoading = all.isPending || (guide.isLoading && !waitedEnough && !listed.length);
 
   return (
-    <div className="mx-auto w-full max-w-[1223px] px-5 pb-16 sm:px-7">
+    <div className="mx-auto w-full max-w-[1280px] px-5 pb-16 sm:px-7">
       <div className="flex items-center justify-between gap-4">
         <PageHeading>What's on now</PageHeading>
         <div role="group" aria-label="How to show it" className="mt-3 flex shrink-0 rounded-full bg-white/[0.07] p-1">

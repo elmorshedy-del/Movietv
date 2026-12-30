@@ -52,7 +52,7 @@ export default function LivePlayer({
   onFatal: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [status, setStatus] = useState("Preparing live channel…");
+  const [status, setStatus] = useState("Loading…");
 
   useEffect(() => {
     const video = videoRef.current;
@@ -112,7 +112,7 @@ export default function LivePlayer({
       clearReconnect();
       releaseTs();
       resetVideo();
-      setStatus("Connecting live stream…");
+      setStatus("Loading…");
 
       const globals = window as PlayerGlobals;
       const nativeHls = Boolean(video.canPlayType("application/vnd.apple.mpegurl"));
@@ -159,7 +159,7 @@ export default function LivePlayer({
       releaseHls();
       releaseTs();
       resetVideo();
-      setStatus(everPlayed ? "Reconnecting…" : "Connecting live stream…");
+      setStatus(everPlayed ? "Reconnecting…" : "Loading…");
 
       tsPlayer = mpegts.createPlayer(
         { type: "mpegts", isLive: true, url: source.tsPlaybackUrl },

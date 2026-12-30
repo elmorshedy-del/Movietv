@@ -81,6 +81,124 @@
 }
 
 @layer components {
+  /* The sky over her: see skyAt in client/lib/site.ts. Dark enough at the top for light words at any hour. */
+  .cinema-sky {
+    background:
+      radial-gradient(70% 34% at 62% 74%, rgba(214, 92, 110, 0.34), transparent 70%),
+      radial-gradient(60% 40% at 8% 18%, rgba(98, 48, 112, 0.3), transparent 70%),
+      linear-gradient(180deg, #0a0609, #150a14 28%, #2a1121 56%, #4a1b2c 78%, #0d090a);
+  }
+
+  .cinema-sky[data-sky="sunset"] {
+    background:
+      radial-gradient(80% 30% at 60% 76%, rgba(255, 186, 120, 0.55), transparent 72%),
+      linear-gradient(180deg, #1d1030, #43204a 26%, #8b3a5c 50%, #d8655f 68%, #f2a069 78%, #0d090a);
+  }
+
+  .cinema-sky[data-sky="sunrise"] {
+    background:
+      radial-gradient(80% 30% at 40% 76%, rgba(255, 214, 170, 0.6), transparent 72%),
+      linear-gradient(180deg, #1a1c40, #3b3468 26%, #7d5590 48%, #d5808f 66%, #f6bd94 78%, #0d090a);
+  }
+
+  .cinema-sky[data-sky="day"] {
+    background:
+      radial-gradient(80% 34% at 70% 74%, rgba(255, 226, 205, 0.5), transparent 72%),
+      linear-gradient(180deg, #1c3358, #33527f 26%, #5f79a6 50%, #a99bb8 68%, #e3b7ad 78%, #0d090a);
+  }
+
+  .cinema-sky:is([data-sky="sunrise"], [data-sky="sunset"]) .cinema-stars {
+    opacity: 0.6;
+  }
+
+  .cinema-sky[data-sky="day"] .cinema-stars {
+    display: none;
+  }
+
+  .starry-end {
+    background: linear-gradient(180deg, #0d090a, #1c0d17 45%, #35152a);
+  }
+
+  .with-me {
+    background:
+      radial-gradient(60% 90% at 78% 40%, rgba(200, 80, 116, 0.3), transparent 70%),
+      linear-gradient(120deg, #241020, #1a0c17 55%, #2c1024);
+    box-shadow: inset 0 0 0 1px rgba(255, 190, 190, 0.12);
+  }
+
+  /* Handwriting that glows. The padding keeps its long strokes inside the painted box. */
+  .script-light {
+    padding: 0.12em 0.22em 0.12em 0.06em;
+    margin-left: -0.06em;
+    color: transparent;
+    background: linear-gradient(100deg, #ffd0bd, #fb9fa9 45%, #ee86b0);
+    background-clip: text;
+    -webkit-background-clip: text;
+    filter: drop-shadow(0 2px 26px rgba(245, 121, 139, 0.35));
+  }
+
+  .cinema-screen {
+    background: radial-gradient(90% 120% at 50% 40%, #4a1b2c, #1a0b12);
+    box-shadow:
+      0 0 0 1px rgba(255, 235, 228, 0.28),
+      0 0 0 5px rgba(12, 7, 9, 0.92),
+      0 0 0 6px rgba(255, 220, 210, 0.1),
+      0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  }
+
+  .screen-sheen {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 22%, transparent 78%, rgba(10, 5, 7, 0.22));
+  }
+
+  .screen-air {
+    filter: blur(46px) sepia(0.32) saturate(2) hue-rotate(-22deg) brightness(0.8);
+    transform: scale(1.1, 1.16);
+    mix-blend-mode: screen;
+  }
+
+  /* The same light, falling on the grass. */
+  .ground-light {
+    inset: -30px 4% auto;
+    width: 92%;
+    height: 110px;
+    object-position: bottom;
+    transform: scaleY(-1);
+    filter: blur(26px) sepia(0.3) saturate(1.9) hue-rotate(-20deg) brightness(0.85);
+  }
+
+  .screen-leg {
+    position: absolute;
+    top: 100%;
+    width: 5px;
+    height: 90px;
+    background: linear-gradient(180deg, #160b10, #0d090a);
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9px;
+    background: #ff6f83;
+    box-shadow: 0 0 10px 2px rgba(255, 111, 131, 0.7);
+  }
+
+  /* On phones the row of words runs off the side; the fade says there is more. */
+  .fade-right {
+    mask-image: linear-gradient(90deg, #000 86%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+  }
+
+  @media (min-width: 1024px) {
+    .fade-right {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+  }
+
+  .twinkling {
+    animation: twinkle 5s ease-in-out infinite;
+  }
+
   /** Peach, rose, orchid: light enough all the way across for dark words. */
   .rose-gradient {
     background-image: linear-gradient(115deg, #ffb79c, #f5798b 52%, #dd689b);
@@ -157,6 +275,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .twinkling,
     .hero-button::before,
     .hero-button::after,
     .playing-bars path,
@@ -167,6 +286,12 @@
     .playing-bars path:nth-child(odd) {
       transform: scaleY(0.55);
     }
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
   }
 }
 

@@ -31,9 +31,9 @@ export default function HomeRow({ row }: { row: TvHomeRow }) {
   if (!row.items.length) return null;
 
   return (
-    <section data-tv-home-row={row.id} className="mx-auto w-full max-w-[1223px] pt-10">
+    <section data-tv-home-row={row.id} className="mx-auto w-full max-w-[1280px] pt-10">
       <div className="mb-3.5 flex min-h-9 items-center justify-between gap-4 px-5 sm:px-7">
-        <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-white sm:text-[22px]">{row.title}</h2>
+        <h2 className="font-display text-[24px] leading-tight text-[#f8f1ec] sm:text-[28px]">{row.title}</h2>
         {/* A row that fits has nothing more to see. */}
         {canGo.back || canGo.forward ? (
           <div className="flex shrink-0 items-center gap-1.5">

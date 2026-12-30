@@ -301,16 +301,12 @@ export default function Player({
       <Notice
         busy
         text={
-          waitingForMe
-            ? waitingForPartner
-              ? "Getting the movie ready for you both…"
-              : "Loading the movie…"
-            : `Waiting for ${partnerName}…`
+          waitingForMe ? "Loading the movie…" : `Waiting for ${partnerName}…`
         }
       >
         {offerSkip ? (
           <RoseButton quiet onClick={room.skipWait}>
-            Carry on without waiting
+            Start anyway
           </RoseButton>
         ) : null}
       </Notice>

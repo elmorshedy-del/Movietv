@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-[#0d090a]">
       <Header />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <Footer starry={pathname === "/"} />
     </div>
   );
 }
