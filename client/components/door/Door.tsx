@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { SessionError, signIn } from "@/lib/session";
-import { DOOR_LINE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { NightSky } from "./night-sky";
 
@@ -15,8 +15,8 @@ function readView() {
   };
 }
 
-/** The line, the field and its message, with a little air around them. */
-const FORM_HEIGHT = 170;
+/** The field and its message, with a little air around them. */
+const FORM_HEIGHT = 125;
 
 const prefersCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -163,10 +163,10 @@ export default function Door({ onSignedIn, onOpened }: DoorProps) {
             isDone && "pointer-events-none translate-y-4 opacity-0",
           )}
         >
-          <label htmlFor="site-password" className="block font-display text-[21px] leading-7 text-[#f8f1ec]">
-            {DOOR_LINE}
+          <label htmlFor="site-password" className="sr-only">
+            Password
           </label>
-          <div className="mt-5 flex h-[54px] items-center rounded-full border border-white/15 bg-black/35 pl-5 pr-1.5 backdrop-blur-sm transition-colors focus-within:border-[#f28793]">
+          <div className="flex h-[54px] items-center rounded-full border border-white/15 bg-black/35 pl-5 pr-1.5 backdrop-blur-sm transition-colors focus-within:border-[#f28793]">
             <input
               ref={inputRef}
               id="site-password"

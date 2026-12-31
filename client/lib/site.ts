@@ -2,9 +2,7 @@
 export const SITE_NAME = "For You";
 /** What the greeting calls her; a different one each time she opens the site. */
 export const HER_NAMES = ["Habibti", "Ya Omri", "Ya Rouhi", "Amoora"];
-/** Over the password. Anyone with the address can read it, so no names here. */
-export const DOOR_LINE = "You know the password.";
-export const WELCOME_LINE = "Live TV and movies, just for you.";
+export const WELCOME_LINE = "A TV app I made just for you.";
 export const LAST_LINE = "Love you";
 
 const HER_TIME_ZONE = "Africa/Tunis";
