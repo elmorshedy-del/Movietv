@@ -29,3 +29,7 @@ dist-ssr
 *.sw?
 
 .config/
+
+# The video relay's own login, for running it at home
+.dev.vars
+.wrangler

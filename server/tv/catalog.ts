@@ -1,6 +1,7 @@
 import { previewCatalog } from "./preview";
 import type { TvChannelCodec, TvChannelQuality, TvChannelSummary } from "@shared/tv";
 import { getChannelSection, type ChannelDefinition } from "./content";
+import { findGuideChannel } from "./guide";
 
 export interface CatalogChannel {
   streamId: string;
@@ -73,42 +74,95 @@ function qualityScore(quality: TvChannelQuality, codec: TvChannelCodec) {
   return qualityRank[quality] + codecRank;
 }
 
+const REGION: Record<string, string> = { us: "us", uk: "uk", ca: "ca", prime: "us", tv: "us" };
+
+/** The same channel is "HBO [US]" at one provider and "US| HBO HD" at another. */
+export function plainName(value: string) {
+  const raw = String(value || "").normalize("NFKC").trim();
+  const lead = raw.match(/^([A-Za-z+]{2,8})\s*[|:]\s*(.+)$/);
+  const region = lead ? REGION[lead[1].toLowerCase()] : undefined;
+  const text = normalize(`${lead ? lead[2] : raw}${region ? ` ${region}` : ""}`);
+  return text
+    .replace(/[^\p{L}\p{N}!+&' ]+/gu, " ")
+    .replace(/\b(4k|uhd|fhd|hd|sd|lq|raw|vip|hevc|h26[45]|h 26[45]|avc|osn|60fps|east|network|channel|entertainment)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function aliasScore(name: string, alias: string) {
   if (!alias) return 0;
   if (name === alias) return 1000;
   if (name.startsWith(`${alias} `) || name.endsWith(` ${alias}`)) return 820;
-  if (alias.length >= 4 && name.includes(alias)) return 620;
+  if (alias.length >= 4 && ` ${name} `.includes(` ${alias} `)) return 620;
   return 0;
+}
+
+interface PreparedRow {
+  row: CatalogChannel;
+  name: string;
+  category: string;
+  plain: string;
+}
+
+/** A provider can list tens of thousands of channels, so each list is read once. */
+const prepared = new WeakMap<CatalogChannel[], PreparedRow[]>();
+const ranked = new WeakMap<CatalogChannel[], Map<ChannelDefinition, ResolvedCandidate[]>>();
+
+function prepareRows(rows: CatalogChannel[]): PreparedRow[] {
+  let list = prepared.get(rows);
+  if (!list) {
+    list = [];
+    for (const row of rows) {
+      const name = normalize(row.name);
+      const category = normalize(row.categoryName);
+      // Not the channel itself: round-the-clock reruns, single matches, six-hours-late copies.
+      if (!name || /^24 7\b|\bvs\b|\+6h\b/.test(name)) continue;
+      if (/\bppv\b|24 7|espn plus/.test(category)) continue;
+      list.push({ row, name, category, plain: plainName(row.name) });
+    }
+    prepared.set(rows, list);
+  }
+  return list;
 }
 
 export function rankChannelCandidates(
   definition: ChannelDefinition,
   rows: CatalogChannel[],
 ): ResolvedCandidate[] {
+  let known = ranked.get(rows);
+  if (!known) ranked.set(rows, (known = new Map()));
+  let result = known.get(definition);
+  if (!result) known.set(definition, (result = rank(definition, prepareRows(rows))));
+  return result;
+}
+
+function rank(definition: ChannelDefinition, rows: PreparedRow[]): ResolvedCandidate[] {
   const aliases = definition.aliases.map(normalize).filter(Boolean);
+  const plainAliases = definition.aliases.map(plainName).filter(Boolean);
   const excludes = (definition.exclude || []).map(normalize).filter(Boolean);
   const categoryHints = (definition.categoryHints || []).map(normalize).filter(Boolean);
 
   return rows
-    .map((row) => {
-      const name = normalize(row.name);
-      const category = normalize(row.categoryName);
-      if (!name) return null;
+    .map(({ row, name, category, plain }) => {
       if (excludes.some((token) => token && name.includes(token))) return null;
 
-      const base = aliases.reduce((best, alias) => Math.max(best, aliasScore(name, alias)), 0);
+      const base = plainAliases.includes(plain)
+        ? 1000
+        : aliases.reduce((best, alias) => Math.max(best, aliasScore(name, alias)), 0);
       if (!base) return null;
 
       const quality = detectQuality(row.name);
       const codec = detectCodec(row.name);
       const categoryBonus = categoryHints.some((hint) => category.includes(hint)) ? 30 : 0;
+      // Among equals, the version whose schedule is known can say what's on.
+      const scheduleBonus = base === 1000 && findGuideChannel(definition.id, row.name) ? 60 : 0;
       const backupPenalty = /\bbackup\b|\bbk\b|\btest\b|\balt\b/.test(name) ? 120 : 0;
 
       return {
         ...row,
         quality,
         codec,
-        score: base + categoryBonus + qualityScore(quality, codec) - backupPenalty,
+        score: base + categoryBonus + scheduleBonus + qualityScore(quality, codec) - backupPenalty,
       } satisfies ResolvedCandidate;
     })
     .filter((row): row is ResolvedCandidate => Boolean(row))
