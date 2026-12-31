@@ -2,13 +2,6 @@
   "name": "for-you-video",
   "private": true,
   "type": "module",
-  "scripts": { "deploy": "wrangler deploy" },
-  "devDependencies": { "wrangler": "^4.0.0" },
-  "cloudflare": {
-    "bindings": {
-      "TV_URL": { "description": "The provider's address, the part before /get.php. It starts with http://" },
-      "TV_USERNAME": { "description": "Your TV username" },
-      "TV_PASSWORD": { "description": "Your TV password" }
-    }
-  }
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs", "check": "node check.mjs" }
 }
