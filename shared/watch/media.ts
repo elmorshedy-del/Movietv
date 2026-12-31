@@ -55,4 +55,21 @@ export interface WatchUploadTicket {
 
 export interface WatchInfo {
   hasStorage: boolean;
+  /** Whether the TV provider's films can be watched here. */
+  hasCatalog: boolean;
+}
+
+/** A film from the TV provider, as shown on the shelf. */
+export interface WatchCatalogMovie {
+  id: string;
+  title: string;
+  year: number;
+  posterUrl: string | null;
+  /** Where they stopped, to offer to continue. */
+  progressSeconds: number;
+}
+
+export interface WatchCatalogSection {
+  title: string;
+  movies: WatchCatalogMovie[];
 }

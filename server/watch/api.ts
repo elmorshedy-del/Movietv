@@ -5,6 +5,7 @@ import type { WatchInfo, WatchLibraryMovie } from "@shared/watch/media";
 import type { WatchConfig } from "./config";
 import { getIceServers } from "./ice";
 import { LibraryError, UPLOAD_PART_BYTES, type MovieLibrary } from "./library";
+import { OnDemand } from "./on-demand";
 import type { RoomService } from "./room-service";
 
 const MAX_MOVIE_BYTES = 40 * 1024 ** 3;
@@ -25,6 +26,7 @@ const subtitleSchema = z.object({
 interface ApiOptions {
   config: WatchConfig;
   library: MovieLibrary | null;
+  onDemand: OnDemand | null;
   rooms: RoomService;
   /** Tells everyone in the room that the shelf, or this movie, changed. */
   onLibraryChanged: (movieId: string) => Promise<void>;
@@ -34,6 +36,7 @@ interface ApiOptions {
 export function createWatchRouter({
   config,
   library,
+  onDemand,
   rooms,
   onLibraryChanged,
 }: ApiOptions): Router {
@@ -46,7 +49,7 @@ export function createWatchRouter({
   });
 
   router.get("/info", (_req, res) => {
-    const info: WatchInfo = { hasStorage: library !== null };
+    const info: WatchInfo = { hasStorage: library !== null, hasCatalog: onDemand !== null };
     res.json(info);
   });
 
@@ -66,6 +69,11 @@ export function createWatchRouter({
       progressSeconds: progress[movie.id] ?? 0,
     }));
     res.json({ movies });
+  });
+
+  router.get("/catalog", async (_req, res) => {
+    const { progress } = await rooms.getDurableState(OUR_ROOM_ID);
+    res.json({ sections: (await onDemand?.list(progress)) ?? [] });
   });
 
   router.post("/uploads", json, async (req, res) => {
@@ -111,6 +119,10 @@ export function createWatchRouter({
   });
 
   router.get("/movies/:id/play", async (req, res) => {
+    if (onDemand && OnDemand.owns(req.params.id)) {
+      res.json({ url: await onDemand.playUrl(req.params.id) });
+      return;
+    }
     const playback = await shelf().playback(req.params.id);
     res.json({
       url: "url" in playback ? playback.url : `/api/watch/movies/${req.params.id}/file`,

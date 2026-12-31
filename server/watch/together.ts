@@ -7,6 +7,7 @@ import { createWatchRouter } from "./api";
 import { readWatchConfig, type WatchConfig } from "./config";
 import { InMemoryWatchRoomStore } from "./in-memory-room-store";
 import { MovieLibrary } from "./library";
+import { OnDemand } from "./on-demand";
 import { RoomService, toPlaybackState } from "./room-service";
 import {
   attachWatchSocketServer,
@@ -46,6 +47,10 @@ export function createWatchTogether(
 ): WatchTogether {
   const storage = openStorage(config);
   const library = storage && new MovieLibrary(storage);
+  const onDemand = config.onDemand && new OnDemand(config.onDemand);
+  onDemand?.warmUp();
+  const findMovie = async (movieId: string) =>
+    (await (OnDemand.owns(movieId) ? onDemand : library)?.find(movieId)) ?? null;
   const rooms = new RoomService(new InMemoryWatchRoomStore());
   let io: WatchSocketServer | null = null;
   let saveTimer: NodeJS.Timeout | null = null;
@@ -62,7 +67,7 @@ export function createWatchTogether(
       console.warn("Watch Together: could not restore the room", error);
     }
     const movie = saved?.movieId
-      ? await library?.find(saved.movieId).catch(() => null)
+      ? await findMovie(saved.movieId).catch(() => null)
       : null;
     await rooms.createRoom(movie ?? null, {
       roomId: OUR_ROOM_ID,
@@ -108,10 +113,11 @@ export function createWatchTogether(
   const api = createWatchRouter({
     config,
     library,
+    onDemand,
     rooms,
     onLibraryChanged: async (movieId) => {
       const room = await rooms.getRoom(OUR_ROOM_ID);
-      const movie = (await library?.find(movieId)) ?? null;
+      const movie = await findMovie(movieId);
       if (room.movie?.id === movieId) {
         const updated = movie
           ? await rooms.refreshMovie(OUR_ROOM_ID, movie)
@@ -130,7 +136,7 @@ export function createWatchTogether(
     attach(httpServer) {
       io = attachWatchSocketServer(httpServer, rooms, Date.now, {
         authorize: (request) => auth.isSignedIn(request.headers.cookie),
-        findMovie: async (movieId) => (await library?.find(movieId)) ?? null,
+        findMovie,
         onRoomChanged: saveSoon,
       });
     },

@@ -16,13 +16,14 @@ import { RoseButton } from "./ui";
 
 interface RoomProps {
   hasStorage: boolean;
+  hasCatalog: boolean;
   onReopen: () => void;
 }
 
 const showError = (message: string) => toast.error(message);
 
 /** Their movies, and once one is chosen the movie itself, with chat and voice. */
-export default function Room({ hasStorage, onReopen }: RoomProps) {
+export default function Room({ hasStorage, hasCatalog, onReopen }: RoomProps) {
   const room = useWatchRoom(showError);
   const { media, voice, turnOn, toggleMic, syncRef } = useSound(room, showError);
   const upload = useMovieUpload(
@@ -189,6 +190,7 @@ export default function Room({ hasStorage, onReopen }: RoomProps) {
           libraryVersion={room.libraryVersion}
           currentMovieId={movie?.id ?? null}
           hasStorage={hasStorage}
+          hasCatalog={hasCatalog}
           disabled={offline}
           upload={upload}
           onSelect={(movieId) => {

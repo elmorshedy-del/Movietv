@@ -1,5 +1,6 @@
 import { announceLocked } from "@/lib/session";
 import type {
+  WatchCatalogSection,
   WatchInfo,
   WatchLibraryMovie,
   WatchMovie,
@@ -50,6 +51,8 @@ export const watchApi = {
     (await call<{ iceServers: RTCIceServer[] }>("/ice")).iceServers,
 
   movies: async () => (await call<{ movies: WatchLibraryMovie[] }>("/movies")).movies,
+  catalog: async () =>
+    (await call<{ sections: WatchCatalogSection[] }>("/catalog")).sections,
   /** Asks for a streaming link; they expire, so ask again if one stops working. */
   playUrl: async (movie: WatchMovie) =>
     (await call<{ url: string }>(movie.videoUrl.replace(/^\/api\/watch/, ""))).url,

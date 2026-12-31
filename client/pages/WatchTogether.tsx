@@ -30,6 +30,7 @@ export default function WatchTogether() {
     <Room
       key={opened}
       hasStorage={info.data.hasStorage}
+      hasCatalog={info.data.hasCatalog}
       onReopen={() => setOpened((times) => times + 1)}
     />
   );

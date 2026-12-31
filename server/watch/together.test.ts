@@ -19,7 +19,7 @@ let url: string;
 beforeEach(async () => {
   folder = await mkdtemp(path.join(tmpdir(), "watch-"));
   const auth = new SiteAuth("our-secret");
-  together = createWatchTogether(auth, { mediaDir: folder, s3: null, turn: null });
+  together = createWatchTogether(auth, { mediaDir: folder, s3: null, turn: null, onDemand: null });
   server = createHttpServer(createServer({ auth, watchRouter: together.router }));
   together.attach(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

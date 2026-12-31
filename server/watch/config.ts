@@ -1,3 +1,5 @@
+import type { OnDemandSettings } from "./on-demand";
+
 export interface S3Settings {
   bucket: string;
   endpoint: string;
@@ -17,6 +19,8 @@ export interface WatchConfig {
   /** Keeps movies in a folder instead of a bucket. For running at home. */
   mediaDir: string | null;
   turn: TurnSettings | null;
+  /** The TV provider's films. Needs the login and the video relay. */
+  onDemand: OnDemandSettings | null;
 }
 
 /**
@@ -38,6 +42,10 @@ export function readWatchConfig(env: NodeJS.ProcessEnv = process.env): WatchConf
   const secretAccessKey = read("SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY");
   const turnKeyId = read("CLOUDFLARE_TURN_KEY_ID");
   const turnToken = read("CLOUDFLARE_TURN_API_TOKEN");
+  const tvUrl = read("TV_URL");
+  const tvUsername = read("TV_USERNAME");
+  const tvPassword = read("TV_PASSWORD");
+  const relayUrl = read("VIDEO_RELAY_URL");
 
   return {
     s3:
@@ -53,5 +61,9 @@ export function readWatchConfig(env: NodeJS.ProcessEnv = process.env): WatchConf
         : null,
     mediaDir: read("WATCH_MEDIA_DIR"),
     turn: turnKeyId && turnToken ? { keyId: turnKeyId, apiToken: turnToken } : null,
+    onDemand:
+      tvUrl && tvUsername && tvPassword && relayUrl
+        ? { url: tvUrl, username: tvUsername, password: tvPassword, relayUrl }
+        : null,
   };
 }
