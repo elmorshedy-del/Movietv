@@ -160,7 +160,10 @@ export class TvLine extends DurableObject {
       const { response, url: address } = await fetchNamed(url, { ...AGENT, ...headers });
       if (response.ok) return { response, address };
       status = response.status;
-      await response.body?.cancel();
+      // Which of its servers refused, without the login that is in the address.
+      const server = new URL(address).host;
+      const why = (await response.text()).replace(/\s+/g, " ").slice(0, 120);
+      console.warn(`${server} answered ${status}: ${why}`);
       if (status === 404) break;
     }
     const error = new Error(`HTTP ${status}`);
